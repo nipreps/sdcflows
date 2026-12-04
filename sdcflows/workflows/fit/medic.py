@@ -147,11 +147,7 @@ magnitude and phase EPI series using MEDIC [@van2026medic], as implemented in
     # ``fmap_ref`` is the first-echo magnitude series; ``fmap_mask`` is the
     # per-frame mask from phase unwrapping.
     pick_mag1 = pe.Node(
-        niu.Function(
-            input_names=['in_list'],
-            output_names=['out_file'],
-            function=_first,
-        ),
+        niu.Select(index=0),
         name='pick_mag1',
         run_without_submitting=True,
     )
@@ -172,8 +168,8 @@ magnitude and phase EPI series using MEDIC [@van2026medic], as implemented in
             ('phase_encoding_direction', 'phase_encoding_direction'),
         ]),
         (compute_fmap, outputnode, [('fieldmap', 'fmap')]),
-        (inputnode, pick_mag1, [('magnitude', 'in_list')]),
-        (pick_mag1, outputnode, [('out_file', 'fmap_ref')]),
+        (inputnode, pick_mag1, [('magnitude', 'inlist')]),
+        (pick_mag1, outputnode, [('out', 'fmap_ref')]),
         (unwrap, outputnode, [('masks', 'fmap_mask')]),
     ])
     # fmt: on
@@ -203,7 +199,3 @@ def _unpack_metadata(metadata, in_files=None, use_estimate=False, fallback=None)
     if any(abs(trt - trts[0]) > 1e-6 for trt in trts):
         raise ValueError(f'MEDIC echoes must share the total readout time; got {trts}.')
     return echo_times, trts[0], phase_encoding_direction
-
-
-def _first(in_list):
-    return in_list[0] if in_list else None

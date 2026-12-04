@@ -49,7 +49,7 @@ def _medic_skeleton():
         for echo, te in (('1', 0.0142), ('2', 0.03893))
         for part in ('mag', 'phase')
     ]
-    return {'01': [{'anat': [{'suffix': 'T1w', 'metadata': {'EchoTime': 1}}]}, {'func': func}]}
+    return {'01': [{'anat': [{'suffix': 'T1w', 'metadata': {'EchoTime': 1}}], 'func': func}]}
 
 
 @pytest.mark.parametrize('no_medic', [False, True])

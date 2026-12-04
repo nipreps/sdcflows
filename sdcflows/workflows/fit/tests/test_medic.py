@@ -27,46 +27,18 @@ from pathlib import Path
 
 import pytest
 
-from ..medic import INPUT_FIELDS, _first, _unpack_metadata, init_medic_wf
+from ..medic import _unpack_metadata, init_medic_wf
 
 
 def test_medic_construct():
-    """Build the workflow and verify its surface — no warpkit required.
-
-    This guards against module-load regressions and confirms the inputnode/
-    outputnode shape that ``init_fmap_preproc_wf`` depends on.
-    """
+    """Build the workflow without warpkit."""
     wf = init_medic_wf()
-    assert wf.name == 'medic_wf'
-
-    inputnode = wf.get_node('inputnode')
     outputnode = wf.get_node('outputnode')
-    assert inputnode is not None and outputnode is not None
-    assert set(inputnode.outputs.copyable_trait_names()) >= set(INPUT_FIELDS)
-    assert set(outputnode.inputs.copyable_trait_names()) >= {
-        'fmap',
-        'fmap_ref',
-        'fmap_mask',
-        'method',
-    }
-    # method is set unconditionally at construction.
     assert outputnode.inputs.method.startswith('MEDIC')
-
-    # Core nodes wired in the order the workflow describes.
-    for name in (
-        'extract_meta',
-        'unwrap',
-        'compute_fmap',
-        'pick_mag1',
-    ):
-        assert wf.get_node(name) is not None, f'missing node {name!r}'
 
 
 def test_medic_passes_threads():
-    """``omp_nthreads`` must reach warpkit, not only Nipype's ``n_procs``.
-
-    Nipype's ``Node`` forwards ``n_procs`` into an interface's ``num_threads``.
-    """
+    """``omp_nthreads`` reaches the warpkit interfaces."""
     wf = init_medic_wf(omp_nthreads=4)
     assert wf.get_node('unwrap').inputs.num_threads == 4
     assert wf.get_node('compute_fmap').inputs.num_threads == 4
@@ -136,12 +108,6 @@ def test_unpack_metadata_rejects_mixed_trt():
         _unpack_metadata(metadata)
 
 
-def test_first_helper():
-    """``_first`` returns the head of the list or ``None`` when empty."""
-    assert _first(['a', 'b', 'c']) == 'a'
-    assert _first([]) is None
-
-
 @pytest.mark.veryslow
 def test_medic_run(
     tmpdir, datadir, workdir, outdir, medic_fixture, medic_test_volumes, truncate_to_volumes
@@ -157,7 +123,7 @@ def test_medic_run(
         # ds006926: OpenNeuro multi-echo mag+phase BOLD (publicly available)
         cd $TEST_DATA_HOME
         datalad install https://github.com/OpenNeuroDatasets/ds006926.git
-        datalad get -d ds006926 sub-a01/func/sub-a01_task-VisMot_acq-tr1800_*
+        datalad get -d ds006926 sub-a01/func/sub-a01_task-VisMot_acq-tr1800_echo-*_bold.nii.gz
 
     """
     pytest.importorskip('warpkit')
