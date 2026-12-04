@@ -167,6 +167,70 @@ nibabel = ">=5.3.0"
 # Developer tool configurations
 #
 
+[tool.tox]
+requires = ["tox>=4.42", "tox-uv"]
+env_list = [
+    "py313-pre-fast",
+    "py314-pre-fast",
+    "py315-pre-fast",
+    "py314-pre-slow",
+    "py314-pre-veryslow",
+]
+skip_missing_interpreters = true
+
+[tool.tox.env_run_base]
+description = "Pytest with coverage against pre-release dependencies"
+pip_pre = true
+dependency_groups = ["test"]
+pass_env = [
+    "TEMPLATEFLOW_HOME",
+    # Freesurfer variables searched for
+    "FREESURFER_HOME",
+    "SUBJECTS_DIR",
+    "FS_LICENSE",
+    # FSL
+    "FSLOUTPUTTYPE",
+    "FSLMULTIFILEQUIT",
+    # AFNI
+    "AFNI_HOME",
+    "AFNI_MODELPATH",
+    "AFNI_IMSAVE_WARNINGS",
+    "AFNI_TTATLAS_DATASET",
+    "AFNI_PLUGINPATH",
+    # CI variables
+    "TEST_DATA_HOME",
+    "TEST_OUTPUT_DIR",
+    "TEST_WORK_DIR",
+    "FMRIPREP_REGRESSION_SOURCE",
+    "CACHED_WORK_DIRECTORY",
+    # CircleCI-specific
+    "CIRCLE_NPROCS",
+    "SAVE_CIRCLE_ARTIFACTS",
+    # Pass user color preferences through
+    "PY_COLORS",
+    "FORCE_COLOR",
+    "NO_COLOR",
+    "CLICOLOR",
+    "CLICOLOR_FORCE",
+    "PYTHON_GIL",
+]
+commands_pre = [["python", "tools/cache_templateflow.py"]]
+commands = [[
+    "pytest",
+    "--durations=20",
+    "--durations-min=1.0",
+    "--cov-report=term-missing",
+    "-m",
+    { replace = "if", condition = "factor.fast", then = "not slow", else = { replace = "if", condition = "factor.slow", then = "slow and not veryslow", else = "veryslow" } },
+    { replace = "posargs", default = ["-n", "auto"], extend = true },
+]]
+
+[tool.tox.env_run_base.set_env]
+PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple"
+UV_INDEX = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple"
+UV_INDEX_STRATEGY = "unsafe-best-match"
+FSLOUTPUTTYPE = "NIFTI_GZ"
+
 # Disable black, use ruff below
 [tool.black]
 exclude = "*"
