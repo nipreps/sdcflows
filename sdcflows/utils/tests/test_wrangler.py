@@ -433,6 +433,70 @@ phasediff = {
 }
 
 
+def _build_medic_skeleton(*, intent: str | None = 'intended_for'):
+    """Generate a 3-session × 3-echo × {mag,phase} BIDS skeleton for MEDIC.
+
+    ``intent`` sets the metadata on each complex BOLD:
+
+    * ``"b0_identifier"``: ``B0FieldIdentifier`` and ``B0FieldSource``.
+    * ``"intended_for"``: ``IntendedFor`` listing the run's mag/phase files.
+    * ``None``: neither.
+    """
+    echo_times = {'1': 0.0142, '2': 0.03893, '3': 0.06366}
+    sessions = []
+    for ses in ('01', '02', '03'):
+        intended_for = [
+            (
+                f'bids::sub-01/ses-{ses}/func/'
+                f'sub-01_ses-{ses}_task-rest_echo-{echo}_part-{part}_bold.nii.gz'
+            )
+            for echo in echo_times
+            for part in ('mag', 'phase')
+        ]
+        func = []
+        for echo, te in echo_times.items():
+            for part in ('mag', 'phase'):
+                metadata = {
+                    'EchoTime': te,
+                    'RepetitionTime': 0.8,
+                    'TotalReadoutTime': 0.5,
+                    'PhaseEncodingDirection': 'j',
+                }
+                if intent == 'intended_for':
+                    metadata['IntendedFor'] = intended_for
+                elif intent == 'b0_identifier':
+                    # Every mag+phase echo is an *input* to the estimation, so
+                    # all carry B0FieldIdentifier. Only the magnitude echoes are
+                    # *corrected* analysis targets, so B0FieldSource sits on mag
+                    # alone (the pepolar-style self-correction pattern).
+                    b0_id = f'medic_ses{ses}'
+                    metadata['B0FieldIdentifier'] = b0_id
+                    if part == 'mag':
+                        metadata['B0FieldSource'] = b0_id
+                func.append(
+                    {
+                        'task': 'rest',
+                        'echo': echo,
+                        'part': part,
+                        'suffix': 'bold',
+                        'metadata': metadata,
+                    }
+                )
+        sessions.append(
+            {
+                'session': ses,
+                'anat': [{'suffix': 'T1w', 'metadata': {'EchoTime': 1}}],
+                'func': func,
+            }
+        )
+    return {'01': sessions}
+
+
+medic = _build_medic_skeleton(intent='intended_for')
+medic_b0_identifier = _build_medic_skeleton(intent='b0_identifier')
+medic_no_intent = _build_medic_skeleton(intent=None)
+
+
 filters = {
     'fmap': {
         'datatype': 'fmap',
@@ -440,6 +504,7 @@ filters = {
     },
     't1w': {'datatype': 'anat', 'session': '01', 'suffix': 'T1w'},
     'bold': {'datatype': 'func', 'session': '01', 'suffix': 'bold'},
+    'medic': {'datatype': ['fmap', 'func'], 'session': '01'},
 }
 
 
@@ -449,6 +514,7 @@ filters = {
         ('pepolar', pepolar, 1, 'fmap'),
         ('pepolar_b0ids', pepolar_b0ids, 1, 'bold'),
         ('phasediff', phasediff, 1, 'fmap'),
+        ('medic', medic, 1, 'medic'),
     ],
 )
 def test_wrangler_filter(tmpdir, name, skeleton, estimations, bids_filters):
@@ -466,6 +532,7 @@ def test_wrangler_filter(tmpdir, name, skeleton, estimations, bids_filters):
         ('pepolar', pepolar, 5, True),
         ('pepolar_b0ids', pepolar_b0ids, 2, False),
         ('phasediff', phasediff, 3, True),
+        ('medic', medic, 3, False),
     ],
 )
 @pytest.mark.parametrize(
@@ -513,6 +580,127 @@ def test_sessionwise_queries(tmp_path, bids_filters):
         assert len(est) == 1
         assert all(f'ses-{session}' in str(source.path) for source in est[0].sources)
 
+    clear_registry()
+
+
+def test_wrangler_medic_no_intent(tmp_path):
+    """Structure alone must not trigger MEDIC."""
+    bids_dir = str(tmp_path / 'medic_no_intent')
+    generate_bids_skeleton(bids_dir, medic_no_intent)
+    layout = gen_layout(bids_dir)
+    est = find_estimators(layout=layout, subject='01', fmapless=False)
+    assert est == []
+    clear_registry()
+
+
+@pytest.mark.parametrize(
+    ('skeleton', 'no_medic', 'expected'),
+    [
+        # A: BIDS-recommended route — self-referential B0FieldIdentifier.
+        (medic_b0_identifier, False, 3),
+        # B: legacy route — IntendedFor on the complex BOLD sidecars.
+        (medic, False, 3),
+        # C/D: ``no_medic`` suppresses discovery via either route.
+        (medic_b0_identifier, True, 0),
+        (medic, True, 0),
+    ],
+    ids=['b0-identifier', 'intended-for', 'no_medic-b0', 'no_medic-intended-for'],
+)
+def test_wrangler_medic_trigger(tmp_path, skeleton, no_medic, expected):
+    """MEDIC is discovered via ``B0FieldIdentifier`` or ``IntendedFor``, and
+    suppressed by ``no_medic``."""
+    bids_dir = str(tmp_path / 'medic_trigger')
+    generate_bids_skeleton(bids_dir, skeleton)
+    layout = gen_layout(bids_dir)
+    estimators = find_estimators(
+        layout=layout,
+        subject='01',
+        fmapless=False,
+        no_medic=no_medic,
+    )
+    assert len(estimators) == expected
+    for estimator in estimators:
+        assert estimator.method.name == 'MEDIC'
+        # 3 echoes × {mag, phase} per session.
+        assert len(estimator.sources) == 6
+    clear_registry()
+
+
+@pytest.mark.parametrize('no_medic', [False, True])
+def test_wrangler_pepolar_part_mag(tmp_path, no_medic):
+    """A ``part-mag`` PEPOLAR pair is not MEDIC, so ``no_medic`` keeps it."""
+    func = [
+        {
+            'task': 'rest',
+            'dir': pe_label,
+            'part': 'mag',
+            'suffix': 'bold',
+            'metadata': {
+                'RepetitionTime': 0.8,
+                'TotalReadoutTime': 0.5,
+                'PhaseEncodingDirection': pe_dir,
+                'B0FieldIdentifier': 'b0_pepolar',
+            },
+        }
+        for pe_label, pe_dir in (('AP', 'j'), ('PA', 'j-'))
+    ]
+    bids_dir = tmp_path / 'pepolar_part_mag'
+    generate_bids_skeleton(bids_dir, {'01': {'func': func}})
+    layout = gen_layout(bids_dir)
+    est = find_estimators(layout=layout, subject='01', fmapless=False, no_medic=no_medic)
+    assert [e.method for e in est] == [EstimatorType.PEPOLAR]
+    clear_registry()
+
+
+def test_wrangler_medic_ordered_first(tmp_path):
+    """MEDIC estimators sort before static estimators."""
+    skeleton = {
+        '01': [
+            {
+                'anat': [{'suffix': 'T1w', 'metadata': {'EchoTime': 1}}],
+                'func': [
+                    {
+                        'task': 'rest',
+                        'run': run,
+                        'suffix': 'bold',
+                        'metadata': {
+                            'RepetitionTime': 0.8,
+                            'TotalReadoutTime': 0.5,
+                            'PhaseEncodingDirection': ped,
+                            'B0FieldIdentifier': 'pepolar1',
+                            'B0FieldSource': 'pepolar1',
+                        },
+                    }
+                    for run, ped in ((1, 'j'), (2, 'j-'))
+                ]
+                + [
+                    {
+                        'task': 'medic',
+                        'echo': echo,
+                        'part': part,
+                        'suffix': 'bold',
+                        'metadata': {
+                            'EchoTime': te,
+                            'RepetitionTime': 0.8,
+                            'TotalReadoutTime': 0.5,
+                            'PhaseEncodingDirection': 'j',
+                            'B0FieldIdentifier': 'medic1',
+                            **({'B0FieldSource': 'medic1'} if part == 'mag' else {}),
+                        },
+                    }
+                    for echo, te in (('1', 0.0142), ('2', 0.0389))
+                    for part in ('mag', 'phase')
+                ],
+            }
+        ]
+    }
+    bids_dir = str(tmp_path / 'medic_first')
+    generate_bids_skeleton(bids_dir, skeleton)
+    layout = gen_layout(bids_dir)
+    estimators = find_estimators(layout=layout, subject='01', fmapless=False)
+    methods = [e.method.name for e in estimators]
+    assert methods[0] == 'MEDIC', methods
+    assert 'PEPOLAR' in methods
     clear_registry()
 
 

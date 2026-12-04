@@ -74,6 +74,7 @@ def find_estimators(
     sessions: list[str] | None = None,
     fmapless: bool | set = True,
     force_fmapless: bool = False,
+    no_medic: bool = False,
     logger: logging.Logger | None = None,
     bids_filters: dict | None = None,
     anat_suffix: str | list[str] = 'T1w',
@@ -103,6 +104,8 @@ def find_estimators(
     force_fmapless : :obj:`bool`
         When some other fieldmap estimation methods have been found, fieldmap-less
         estimation will be skipped except if ``force_fmapless`` is ``True``.
+    no_medic : :obj:`bool`
+        Disable MEDIC discovery.
     logger
         The logger used to relay messages. If not provided, one will be created.
     bids_filters
@@ -120,6 +123,10 @@ def find_estimators(
         The list of :py:class:`~sdcflows.fieldmaps.FieldmapEstimation` objects that have
         successfully been built (meaning, all necessary inputs and corresponding metadata
         are present in the given layout.)
+
+        The list is returned in a deterministic order: dynamic (MEDIC)
+        estimators first, then the remaining estimators ordered by
+        ``bids_id``, with fieldmap-less (ANAT) estimators last.
 
     Examples
     --------
@@ -328,7 +335,6 @@ def find_estimators(
     base_entities = {
         'subject': subject,
         'extension': ['.nii', '.nii.gz'],
-        'part': ['mag', None],
         'scope': 'raw',  # Ensure derivatives are not captured
     }
     no_filter_entities = base_entities.copy()
@@ -373,6 +379,12 @@ def find_estimators(
                 B0FieldIdentifier=f'"{b0_id}"',  # Double quotes to match JSON, not Python repr
                 regex_search=True,
             )
+
+            parts = {fmap.entities.get('part') for fmap in bare_ids + listed_ids}
+            if no_medic and {'mag', 'phase'} <= parts:
+                logger.debug('Skipping B0FieldIdentifier %s (MEDIC; no_medic set)', b0_id)
+                continue
+
             try:
                 e = fm.FieldmapEstimation(
                     [
@@ -449,14 +461,18 @@ def find_estimators(
                         _log_debug_estimation(logger, e, layout.root)
                         estimators.append(e)
 
-        # At this point, only single-PE _epi files WITH ``IntendedFor`` can
-        # be automatically processed.
+        # At this point, only single-PE _epi/_bold files WITH ``IntendedFor``
+        # can be automatically processed.
         has_intended = ()
         with suppress(ValueError):
             has_intended = layout.get(
                 **{
                     **base_entities,
-                    **{'suffix': 'epi', 'IntendedFor': Query.REQUIRED, 'session': sessions},
+                    **{
+                        'suffix': ['epi', 'bold'],
+                        'IntendedFor': Query.REQUIRED,
+                        'session': sessions,
+                    },
                 }
             )
 
@@ -515,6 +531,65 @@ def find_estimators(
                 else:
                     _log_debug_estimation(logger, e, layout.root)
                     estimators.append(e)
+
+    # MEDIC: multi-echo BOLD with mag+phase parts — legacy ``IntendedFor`` path.
+    #
+    # Best-effort and not recommended.
+    if not no_medic and not b0_ids:
+        medic_seed_query = {
+            **base_entities,
+            'session': sessions,
+            'suffix': 'bold',
+            'echo': Query.REQUIRED,
+            'IntendedFor': Query.REQUIRED,
+        }
+
+        # Either part may carry ``IntendedFor``; duplicates are skipped below.
+        medic_seeds = []
+        for part in ('phase', 'mag'):
+            with suppress(ValueError):
+                medic_seeds.extend(layout.get(**{**medic_seed_query, 'part': part}))
+
+        for bold_fmap in medic_seeds:
+            # Collect every echo and part of this run.
+            run_entities = {
+                k: v for k, v in bold_fmap.get_entities().items() if k not in ('part', 'echo')
+            }
+            run_entities['part'] = ['phase', 'mag']
+            run_entities['echo'] = Query.ANY
+            run_entities['scope'] = base_entities['scope']
+            complex_imgs = layout.get(**run_entities)
+            if not complex_imgs:
+                continue
+
+            already_claimed = {str(s.path) for est in estimators for s in est.sources}
+            if any(str(c.path) in already_claimed for c in complex_imgs):
+                logger.debug('Skipping MEDIC fmap %s (already in use)', complex_imgs[0].relpath)
+                continue
+
+            try:
+                e = fm.FieldmapEstimation(
+                    [
+                        fm.FieldmapFile(
+                            img.path,
+                            metadata=_filter_metadata(img.get_metadata(), subject),
+                        )
+                        for img in complex_imgs
+                    ]
+                )
+            except (ValueError, TypeError) as err:
+                _log_debug_estimator_fail(
+                    logger, 'unnamed MEDIC', list(complex_imgs), layout.root, str(err)
+                )
+            else:
+                _log_debug_estimation(logger, e, layout.root)
+                logger.warning(
+                    f'MEDIC fieldmap detected using non-standard IntendedFor: {e.bids_id}. '
+                    'Support is best-effort. Use B0FieldIdentifiers instead.'
+                )
+                estimators.append(e)
+
+    estimators.sort(key=lambda e: (not e.is_dynamic, e.bids_id))
 
     if estimators and not force_fmapless:
         fmapless = False
