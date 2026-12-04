@@ -131,9 +131,8 @@ def fieldmap_jacobian(
     vsm : :class:`numpy.ndarray`
         Voxel shift map, :math:`\mathrm{VSM} = f_{\mathrm{Hz}}\cdot t_{\mathrm{ro}}`,
         in voxel units. 3D ``(I, J, K)`` for a static fieldmap, or 4D
-        ``(I, J, K, T)`` for a per-volume dynamic fieldmap (e.g. MEDIC). The
-        readout time already carries PE polarity and any data-orientation
-        flip, so the sign must be applied before computing the VSM.
+        ``(I, J, K, T)`` for a per-volume dynamic fieldmap (e.g. MEDIC).
+        Signed by phase-encoding polarity and data orientation.
     pe_axis : :obj:`int`
         Spatial axis index (``0``, ``1`` or ``2``) along which the EPI distorts.
     """
@@ -151,8 +150,7 @@ async def worker(
     """Create one worker and attach it to the execution loop."""
     async with semaphore:
         # IMPORTANT - the coordinates array must be copied every time anew per thread.
-        # Copy only once the semaphore is held, so at most ``max_concurrent`` copies
-        # are alive at a time instead of one per queued volume.
+        # Copy only while holding the semaphore, to bound memory use.
         coordinates = coordinates.copy()
         loop = asyncio.get_running_loop()
         result = await loop.run_in_executor(None, func, data, coordinates, pe_info, hmc_xfm)
@@ -232,10 +230,7 @@ async def unwarp_parallel(
 
     n_volumes = fulldataset.shape[-1]
 
-    # Normalize to a per-frame 4D field: a 3D field is shared across all volumes
-    # (static estimators), so broadcast it; a 4D field already carries one Hz
-    # volume per EPI frame (dynamic estimators, e.g. MEDIC). After this, frame
-    # selection is a single, branchless ``fmap_hz[..., volid]`` below.
+    # A 3D field is shared across volumes; a 4D field has one volume per frame.
     if fmap_hz.ndim == 3:
         fmap_hz = np.broadcast_to(fmap_hz[..., np.newaxis], (*fmap_hz.shape, n_volumes))
 
@@ -508,11 +503,9 @@ class B0FieldTransform:
             )
 
         if self.mapped is not None and self.coeffs is None:
-            # Pre-gridded field (e.g., MEDIC dynamic): already on the target
-            # grid, nothing to reconstruct — just normalize its orientation.
+            # Pre-gridded field (e.g., MEDIC): already on the target grid.
             fmap_img, _ = ensure_positive_cosines(self.mapped)
-            # Without a fit there is no resampling onto the target, so a field
-            # on any other lattice would be silently applied to the wrong voxels.
+            # No resampling happens here, so the grids must match exactly.
             if fmap_img.shape[:3] != moving.shape[:3] or not np.allclose(
                 fmap_img.affine, moving.affine, atol=1e-4
             ):
@@ -612,10 +605,7 @@ def _resample_with_fieldmap(
     * valued in the **undistorted (target) sense** — one Hz value per *output*
       voxel (the field at the true location that maps to that voxel).
 
-    Producing such a field is the caller's job — B-spline reconstruction plus
-    coregistration for static estimators, or a pre-gridded per-frame field for
-    dynamic estimators (e.g. MEDIC). The caller must also ensure ``moving`` is
-    reoriented to positive direction cosines (RAS-style axis polarity).
+    ``moving`` must be reoriented to positive direction cosines.
 
     A 3D ``fmap_hz`` is shared across all EPI volumes; a 4D ``fmap_hz`` carries
     one Hz volume per EPI frame and must match the number of volumes.

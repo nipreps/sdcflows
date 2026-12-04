@@ -20,15 +20,7 @@
 #
 #     https://www.nipreps.org/community/licensing/
 #
-"""Per-volume distortion correction using a dynamic (4D) fieldmap.
-
-Counterpart to :func:`~sdcflows.workflows.apply.correction.init_unwarp_wf`,
-specialized for fieldmaps that vary across time (typically MEDIC). Where
-the static apply path interpolates a single B-spline-encoded field onto
-the EPI grid and applies the same warp to every volume, this workflow
-takes a 4D Hz fieldmap *already on the EPI grid* and applies a different
-warp to each timepoint.
-"""
+"""Per-volume distortion correction using a dynamic (4D) fieldmap on the EPI grid."""
 
 from nipype.interfaces import utility as niu
 from nipype.pipeline import engine as pe
@@ -57,10 +49,7 @@ def init_dynamic_unwarp_wf(
     Parameters
     ----------
     jacobian : :obj:`bool`
-        If :obj:`True`, apply Jacobian determinant correction after
-        resampling, preserving total signal through compression/expansion
-        regions of the EPI distortion. Mirrors the
-        :func:`~sdcflows.workflows.apply.correction.init_unwarp_wf` default.
+        If :obj:`True`, apply Jacobian determinant correction after resampling.
     omp_nthreads : :obj:`int`
         Maximum number of parallel volume resamplings.
     name : :obj:`str`
@@ -103,10 +92,7 @@ def init_dynamic_unwarp_wf(
 
     rotime = pe.Node(GetReadoutTime(), name='rotime', run_without_submitting=True)
 
-    # No coregistration step: the dynamic fieldmap is on the EPI grid by
-    # construction (e.g., warpkit's MEDIC output is computed from the same
-    # multi-echo acquisition being corrected here), so the static path's
-    # ``fmap2data_xfm`` plumbing has no analog.
+    # No coregistration: the dynamic fieldmap is computed on the EPI grid.
     unwarp = pe.Node(
         niu.Function(
             input_names=[
@@ -149,12 +135,7 @@ def init_dynamic_unwarp_wf(
 
 
 def _dynamic_unwarp(distorted, fmap, pe_direction, readout_time, jacobian, num_threads):
-    """Resample a 4D EPI through a per-frame 4D Hz fieldmap on the same grid.
-
-    The 4D fieldmap is handed to :class:`~sdcflows.transform.B0FieldTransform`
-    as a pre-gridded field (no B-spline reconstruction or coregistration), so it
-    flows through the same resampling machinery as the static path.
-    """
+    """Resample a 4D EPI through a per-frame 4D Hz fieldmap on the same grid."""
     from pathlib import Path
 
     import nibabel as nb
@@ -168,9 +149,7 @@ def _dynamic_unwarp(distorted, fmap, pe_direction, readout_time, jacobian, num_t
         jacobian=jacobian,
         num_threads=num_threads,
     )
-    # Return a ``str`` (not ``Path``): nipype prunes a node's working dir to the
-    # files referenced by its string-valued outputs, so a ``PosixPath`` return
-    # leaves ``corrected.nii.gz`` unrecognized and it gets deleted post-run.
+    # Return a ``str``: nipype deletes working-dir files not referenced by string outputs.
     out_file = str(Path('corrected.nii.gz').absolute())
     resampled.to_filename(out_file)
     return out_file

@@ -41,11 +41,7 @@ test_output_dir = os.getenv('TEST_OUTPUT_DIR')
 test_workdir = os.getenv('TEST_WORK_DIR')
 _sloppy_mode = os.getenv('TEST_PRODUCTION', 'off').lower() not in ('on', '1', 'true', 'yes', 'y')
 
-# MEDIC fixtures live in full OpenNeuro trees (tens of thousands of JSON
-# sidecars) but only a few files are actually fetched via ``datalad get``.
-# Indexing those trees with ``BIDSLayout(derivatives=True)`` at collection
-# time stalled CI past the 20-minute tox watchdog. The MEDIC tests reach
-# their files via the ``datadir`` fixture directly, not via ``layouts``.
+# Full OpenNeuro trees, too large to index; their tests use ``datadir`` instead.
 _SKIP_LAYOUTS = {'ds006926', 'ds007637'}
 
 layouts = {
@@ -137,11 +133,7 @@ def sloppy_mode():
     return _sloppy_mode
 
 
-# MEDIC end-to-end fixtures, shared by the fit (``test_medic``) and apply
-# (``test_dynamic``) test modules. A handful of timepoints is enough to
-# exercise the full per-volume path; the source datasets ship 200+ volumes ×
-# 5 echoes × mag+phase, which OOM-kills CI runners when xdist schedules these
-# in parallel.
+# MEDIC end-to-end fixtures, truncated to a few volumes to limit memory use.
 _MEDIC_DATASETS = [
     pytest.param(
         (

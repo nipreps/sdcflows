@@ -23,12 +23,8 @@
 """Nipype interfaces wrapping :mod:`warpkit.api`.
 
 `warpkit <https://github.com/vanandrew/warpkit>`__ implements MEDIC
-(Multi-Echo DIstortion Correction). This module exposes the two MEDIC
-stages SDCFlows actually drives — phase unwrapping and fieldmap
-computation — as :class:`~nipype.interfaces.base.SimpleInterface`
-subclasses calling :mod:`warpkit.api` in-process. ``warpkit`` is an
-optional dependency; :class:`~nipype.interfaces.base.LibraryBaseInterface`
-emits a clean "package not installed" error if it is missing at runtime.
+(Multi-Echo DIstortion Correction). This module wraps its phase unwrapping
+and fieldmap computation stages.
 """
 
 import os
@@ -121,11 +117,8 @@ class _ComputeFieldmapInputSpec(BaseInterfaceInputSpec):
         xor=['echo_times', 'total_readout_time', 'phase_encoding_direction'],
     )
     out_prefix = traits.Str('fieldmap', usedefault=True)
-    # NOTE: `traits.Tuple(Int(), Int(), default=(1, 5))` is silently ignored —
-    # the inner Int()s default to 0, and the outer `default` kwarg loses.
-    # That collapses the border-filter to 0 SVD components, which zeros the
-    # mask==1 ring in warpkit.unwrap.svd_filtering and makes the dynamic
-    # fieldmap appear hard-brain-masked. Pass defaults to the inner Ints.
+    # Defaults go on the inner Ints: an outer ``default=`` is ignored by
+    # ``traits.Tuple`` and would leave the border filter at (0, 0).
     border_filt = traits.Tuple(
         traits.Int(1),
         traits.Int(5),

@@ -76,10 +76,8 @@ MODALITIES = {
     'T2w': EstimatorType.ANAT,
 }
 
-# Estimator types that emit a per-volume 4D fieldmap on the EPI grid (and
-# therefore do not produce B-spline coefficients). Add new dynamic methods
-# here so consumers — ``init_fmap_preproc_wf`` in particular — pick them up
-# without per-method branching.
+# Estimator types that produce a per-volume 4D fieldmap on the EPI grid
+# (no B-spline coefficients).
 _DYNAMIC_METHODS = frozenset({EstimatorType.MEDIC})
 
 
@@ -346,10 +344,7 @@ class FieldmapEstimation:
         suffix_list = [f.suffix for f in self.sources]
         suffix_set = set(suffix_list)
 
-        # Fieldmap option 0: MEDIC — multi-echo phase + magnitude
-        # ``bold`` / ``epi`` sources tagged with the BIDS ``part-{phase,mag}``
-        # entity. PEPOLAR uses ``dir-`` instead, so the part entity is the
-        # cleanest way to disambiguate.
+        # Fieldmap option 0: MEDIC — multi-echo ``part-mag`` + ``part-phase`` sources
         parts = {f.entities.get('part') for f in self.sources}
         medic_parts = parts & {'phase', 'mag'}
         if suffix_set <= {'bold', 'epi', 'sbref'} and len(medic_parts) == 2:
@@ -371,9 +366,7 @@ class FieldmapEstimation:
                     f'got {len(phase_files)} phase and {len(mag_files)} '
                     'magnitude file(s).'
                 )
-            # Counts alone would let phase echoes 1/2 pair with magnitude
-            # echoes 1/3: require one file per part for each echo, with
-            # matching EchoTime, so ``get_workflow`` can align them.
+            # Require one phase and one magnitude file per echo, with matching EchoTime.
             phase_echoes = {f.entities.get('echo'): f for f in phase_files}
             mag_echoes = {f.entities.get('echo'): f for f in mag_files}
             if len(phase_echoes) != len(phase_files) or len(mag_echoes) != len(mag_files):
@@ -584,9 +577,7 @@ class FieldmapEstimation:
                     for f in self.sources
                     if f.entities.get('part') == 'mag'
                 }
-                # Order by EchoTime (BIDS does not guarantee echo entity ==
-                # numeric order) and pair each magnitude with its phase echo,
-                # as validated in ``__attrs_post_init__``.
+                # Order by EchoTime and pair each magnitude with its phase echo.
                 phase_files = sorted(phase_files, key=lambda f: f.metadata['EchoTime'])
                 mag_files = [mag_echoes[f.entities.get('echo')] for f in phase_files]
                 self._wf.inputs.inputnode.phase = [str(f.path.absolute()) for f in phase_files]

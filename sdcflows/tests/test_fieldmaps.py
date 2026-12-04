@@ -390,7 +390,7 @@ def test_FieldmapEstimation_PEPOLAR_part_mag(tmp_path, dsA_dir):
 
 
 def test_FieldmapEstimation_MEDIC_single_echo(tmp_path, dsA_dir):
-    """One mag+phase pair (single echo) must reject in the echo-count guard."""
+    """A single echo raises."""
     src = dsA_dir / 'sub-01' / 'func' / 'sub-01_task-rest_bold.nii.gz'
     files = _make_medic_files(tmp_path, src, [(1, 'mag'), (1, 'phase')])
     with pytest.raises(ValueError, match='at least two echoes of phase'):
@@ -398,7 +398,7 @@ def test_FieldmapEstimation_MEDIC_single_echo(tmp_path, dsA_dir):
 
 
 def test_FieldmapEstimation_MEDIC_mismatched_pairs(tmp_path, dsA_dir):
-    """Unequal magnitude / phase echo counts must reject in the pairing guard."""
+    """Unequal magnitude and phase echo counts raise."""
     src = dsA_dir / 'sub-01' / 'func' / 'sub-01_task-rest_bold.nii.gz'
     files = _make_medic_files(tmp_path, src, [(1, 'phase'), (2, 'phase'), (1, 'mag')])
     with pytest.raises(ValueError, match='matched magnitude/phase pairs'):

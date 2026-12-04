@@ -252,8 +252,7 @@ not be what you want in, e.g., shared systems like a HPC cluster.""",
         action='store_true',
         dest='no_medic',
         default=False,
-        help='Disable MEDIC discovery (by default MEDIC takes priority for '
-        'complex multi-echo BOLD)',
+        help='Disable MEDIC fieldmap estimation',
     )
     g_outputs.add_argument(
         '--use-plugin',

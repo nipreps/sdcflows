@@ -35,8 +35,7 @@ def test_fmap_derivatives_wf_default(tmp_path):
 
 
 def test_fmap_derivatives_wf_merge_fmap_allows_4d(tmp_path):
-    """``merge_fmap`` must accept 4D inputs so MEDIC's per-frame Hz fmap flows
-    through the same sink as the static estimators' 3D fmaps."""
+    """``merge_fmap`` accepts 4D fieldmaps."""
     wf = init_fmap_derivatives_wf(output_dir=str(tmp_path))
     merge_fmap = wf.get_node('merge_fmap')
     assert merge_fmap is not None

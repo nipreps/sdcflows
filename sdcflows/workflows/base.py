@@ -172,11 +172,8 @@ def init_fmap_preproc_wf(
                 niu.IdentityInterface(fields=fields),
                 name=f'in_{estimator.sanitized_id}',
             )
-            # The connection below replaces whatever ``get_workflow`` set on the
-            # estimator's inputnode. Unlike PEPOLAR/ANAT, whose raw sources need
-            # ad-hoc preprocessing by the caller, dynamic estimators consume
-            # their raw sources directly: seed this node with them (callers may
-            # still override).
+            # Dynamic estimators consume their raw sources directly; seed the
+            # node with them (callers may override).
             if is_dynamic:
                 est_inputs = est_wf.inputs.inputnode
                 for f in fields:

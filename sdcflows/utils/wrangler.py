@@ -105,14 +105,7 @@ def find_estimators(
         When some other fieldmap estimation methods have been found, fieldmap-less
         estimation will be skipped except if ``force_fmapless`` is ``True``.
     no_medic : :obj:`bool`
-        Disable MEDIC discovery entirely. MEDIC is discovered like any other
-        fieldmap — only from BIDS intent metadata, never from file structure
-        alone: a complex multi-echo BOLD becomes a MEDIC estimator when it
-        carries a ``B0FieldIdentifier`` (the self-referential pattern BIDS
-        endorses for images that estimate their own B0 field, as in
-        ``pepolar``) or, on legacy datasets, ``IntendedFor``. Setting
-        ``no_medic=True`` skips those MEDIC estimators (other fieldmaps are
-        unaffected).
+        Disable MEDIC discovery.
     logger
         The logger used to relay messages. If not provided, one will be created.
     bids_filters
@@ -132,9 +125,7 @@ def find_estimators(
         are present in the given layout.)
 
         The list is returned in a deterministic order: dynamic (MEDIC)
-        estimators first — an intentional priority so that consumers selecting
-        the first applicable estimator per target prefer MEDIC over a
-        coexisting static fieldmap — then the remaining estimators ordered by
+        estimators first, then the remaining estimators ordered by
         ``bids_id``, with fieldmap-less (ANAT) estimators last.
 
     Examples
@@ -553,18 +544,14 @@ def find_estimators(
             'IntendedFor': Query.REQUIRED,
         }
 
-        # Query both parts as seeds — datasets vary on which side carries
-        # ``IntendedFor`` — and rely on the dedup check below to keep the
-        # estimator unique per (run, echo-set). Each seed is then expanded
-        # to all matching mag+phase echo siblings of its run.
+        # Either part may carry ``IntendedFor``; duplicates are skipped below.
         medic_seeds = []
         for part in ('phase', 'mag'):
             with suppress(ValueError):
                 medic_seeds.extend(layout.get(**{**medic_seed_query, 'part': part}))
 
         for bold_fmap in medic_seeds:
-            # Pull every echo + part for this run. ``get_entities()`` already
-            # includes extension; we override part/echo to widen the query.
+            # Collect every echo and part of this run.
             run_entities = {
                 k: v for k, v in bold_fmap.get_entities().items() if k not in ('part', 'echo')
             }
@@ -575,10 +562,6 @@ def find_estimators(
             if not complex_imgs:
                 continue
 
-            # Dedup against every prior estimator's full source set, not just
-            # the first complex image — pybids ordering is not contractual,
-            # and the same run can be seeded twice (once via phase, once via
-            # mag) when both parts carry ``IntendedFor``.
             already_claimed = {str(s.path) for est in estimators for s in est.sources}
             if any(str(c.path) in already_claimed for c in complex_imgs):
                 logger.debug('Skipping MEDIC fmap %s (already in use)', complex_imgs[0].relpath)
@@ -606,18 +589,6 @@ def find_estimators(
                 )
                 estimators.append(e)
 
-    # Return estimators in a stable, deterministic order so the same dataset
-    # always yields the same list (Step 1 iterates a ``set`` of
-    # ``B0FieldIdentifier``s, whose order is otherwise hash-seed dependent).
-    #
-    # The ordering encodes one intentional, documented priority: dynamic
-    # (MEDIC) estimators come first. A consumer that simply walks this list and
-    # takes the first estimator applicable to a target therefore prefers MEDIC
-    # over a coexisting static fieldmap. Ties (and all non-MEDIC estimators)
-    # are then ordered by ``bids_id`` — which preserves discovery order for the
-    # auto-named heuristic path (``auto_NNNNN`` ids are monotonic) and is
-    # alphabetical for explicitly named ``B0FieldIdentifier`` estimators.
-    # Fieldmap-less ANAT estimators are appended after this point and stay last.
     estimators.sort(key=lambda e: (not e.is_dynamic, e.bids_id))
 
     if estimators and not force_fmapless:

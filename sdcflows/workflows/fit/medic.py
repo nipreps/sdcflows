@@ -22,13 +22,9 @@
 #
 """MEDIC dynamic distortion correction (multi-echo phase + magnitude).
 
-Backed by `warpkit <https://github.com/vanandrew/warpkit>`__, a standard
-``sdcflows`` dependency that carries a Washington
-University **non-commercial** license — commercial use requires a separate
-WUSTL OTM agreement. Importing this module does not require warpkit; the
-dependency is only resolved when the
-:class:`~sdcflows.interfaces.warpkit.UnwrapPhase` and
-:class:`~sdcflows.interfaces.warpkit.ComputeFieldmap` interfaces actually run.
+Backed by `warpkit <https://github.com/vanandrew/warpkit>`__, which carries a
+Washington University **non-commercial** license. Commercial use requires a
+separate WUSTL OTM agreement.
 """
 
 from nipype.interfaces import utility as niu
@@ -63,8 +59,7 @@ def init_medic_wf(
     omp_nthreads : :obj:`int`
         Maximum number of threads warpkit may use.
     sloppy : :obj:`bool`
-        Accepted for parity with other ``init_*_wf`` constructors; currently
-        unused for MEDIC.
+        Unused.
     debug : :obj:`bool`
         Pass through to :class:`~sdcflows.interfaces.warpkit.UnwrapPhase`.
     name : :obj:`str`
@@ -92,22 +87,16 @@ def init_medic_wf(
     Outputs
     -------
     fmap : :obj:`str`
-        4D :math:`B_0` map in Hz, one volume per timepoint, already on the
-        EPI grid. Consumers must dispatch on dimensionality (3D for static
-        estimators, 4D for MEDIC) when applying.
+        4D :math:`B_0` map in Hz, one volume per timepoint, on the EPI grid.
     fmap_ref : :obj:`str`
-        First-echo magnitude series, unprocessed: one volume per timepoint
-        matching ``fmap``.
+        First-echo magnitude series.
     fmap_mask : :obj:`str`
-        4D binary brain mask (one mask per timepoint) as produced by MEDIC
-        (``warpkit``), aligned with ``fmap``.
+        4D brain mask, one volume per timepoint.
     method : :obj:`str`
         Short description string.
 
     """
-    # Project-internal imports only — none of these load warpkit at module
-    # import time. The warpkit dependency is resolved lazily inside the
-    # MEDIC interfaces at run time.
+    # warpkit is imported lazily by the interfaces at run time.
     from ...interfaces.warpkit import ComputeFieldmap, UnwrapPhase
 
     workflow = Workflow(name=name)
@@ -131,9 +120,6 @@ magnitude and phase EPI series using MEDIC [@van2026medic], as implemented in
     )
     outputnode.inputs.method = 'MEDIC (multi-echo dynamic distortion correction)'
 
-    # Pull echo_times / TRT / PED from sidecar dicts so warpkit gets them as
-    # direct args. (The interfaces also accept JSON sidecar paths, but the
-    # upstream sdcflows layer passes dicts.)
     extract_meta = pe.Node(
         niu.Function(
             input_names=['metadata', 'in_files', 'use_estimate', 'fallback'],
@@ -146,27 +132,20 @@ magnitude and phase EPI series using MEDIC [@van2026medic], as implemented in
     extract_meta.inputs.use_estimate = use_metadata_estimates
     extract_meta.inputs.fallback = fallback_total_readout_time
 
-    # Two-stage warpkit path: UnwrapPhase exposes per-frame masks, which
-    # ComputeFieldmap then consumes. The one-shot MEDIC interface bundles
-    # both but doesn't materially differ for the fieldmap outputs we need.
     unwrap = pe.Node(
         UnwrapPhase(debug=debug),
         name='unwrap',
         n_procs=omp_nthreads,
     )
 
-    # ComputeFieldmap doesn't expose a ``debug`` input — only UnwrapPhase
-    # does, so the asymmetry is intentional.
     compute_fmap = pe.Node(
         ComputeFieldmap(),
         name='compute_fmap',
         n_procs=omp_nthreads,
     )
 
-    # ``fmap_ref`` is just the first-echo magnitude series, passed through
-    # untouched. ``fmap_mask`` reuses the per-frame masks MEDIC already
-    # computes during phase unwrapping, so both track the per-volume fieldmap
-    # without any extra N4/skull-strip work.
+    # ``fmap_ref`` is the first-echo magnitude series; ``fmap_mask`` is the
+    # per-frame mask from phase unwrapping.
     pick_mag1 = pe.Node(
         niu.Function(
             input_names=['in_list'],
@@ -209,20 +188,13 @@ def _unpack_metadata(metadata, in_files=None, use_estimate=False, fallback=None)
     if not metadata:
         raise ValueError('MEDIC requires per-echo metadata.')
     if len(metadata) < 2:
-        raise ValueError(
-            f'MEDIC requires at least two echoes; got {len(metadata)}. '
-            '(FieldmapEstimation enforces this for wrangler-built workflows; '
-            'this guard catches direct callers that bypass it.)'
-        )
+        raise ValueError(f'MEDIC requires at least two echoes; got {len(metadata)}.')
     echo_times = [float(m['EchoTime']) * 1000.0 for m in metadata]
     phase_encoding_direction = metadata[0]['PhaseEncodingDirection']
     peds = {m['PhaseEncodingDirection'] for m in metadata}
     if len(peds) > 1:
         raise ValueError(f'MEDIC echoes must share PhaseEncodingDirection; got {sorted(peds)}.')
 
-    # Resolve the readout time per echo the same way the other estimators do
-    # (``EffectiveEchoSpacing`` needs the image to count PE voxels), and
-    # refuse to silently pick one when the echoes disagree.
     in_files = in_files or [None] * len(metadata)
     trts = [
         get_trt(m, in_file=f, use_estimate=use_estimate, fallback=fallback)

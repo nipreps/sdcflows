@@ -184,9 +184,7 @@ def init_fmap_derivatives_wf(
         name='outputnode',
     )
 
-    # ``allow_4D`` lets MEDIC's 4D Hz fieldmap pass through alongside the
-    # 3D outputs of the static estimators — MergeSeries splits 4D inputs
-    # into per-frame 3D and re-concatenates them.
+    # ``allow_4D`` lets dynamic (4D) fieldmaps through.
     merge_fmap = pe.Node(MergeSeries(allow_4D=True), name='merge_fmap')
 
     ds_reference = pe.Node(

@@ -436,17 +436,11 @@ phasediff = {
 def _build_medic_skeleton(*, intent: str | None = 'intended_for'):
     """Generate a 3-session × 3-echo × {mag,phase} BIDS skeleton for MEDIC.
 
-    MEDIC is discovered only from BIDS intent metadata, never from file
-    structure alone. ``intent`` selects how that intent is expressed on each
-    complex BOLD:
+    ``intent`` sets the metadata on each complex BOLD:
 
-    * ``"b0_identifier"`` — the BIDS-RECOMMENDED route: a self-referential
-      ``B0FieldIdentifier``/``B0FieldSource`` (the pattern BIDS endorses for
-      images that estimate their own B0 field).
-    * ``"intended_for"`` — the legacy route: ``IntendedFor`` listing the run's
-      6 mag/phase siblings.
-    * ``None`` — no intent metadata at all, to confirm MEDIC does **not** fire
-      on structure alone.
+    * ``"b0_identifier"``: ``B0FieldIdentifier`` and ``B0FieldSource``.
+    * ``"intended_for"``: ``IntendedFor`` listing the run's mag/phase files.
+    * ``None``: neither.
     """
     echo_times = {'1': 0.0142, '2': 0.03893, '3': 0.06366}
     sessions = []
@@ -613,15 +607,8 @@ def test_wrangler_medic_no_intent(tmp_path):
     ids=['b0-identifier', 'intended-for', 'no_medic-b0', 'no_medic-intended-for'],
 )
 def test_wrangler_medic_trigger(tmp_path, skeleton, no_medic, expected):
-    """Metadata-driven MEDIC discovery and the ``no_medic`` override.
-
-    * **b0-identifier**: complex BOLD carries a self-referential
-      ``B0FieldIdentifier`` (the BIDS-recommended route); discovered via Step 1.
-    * **intended-for**: complex BOLD carries ``IntendedFor`` (legacy route);
-      discovered via the dedicated MEDIC block.
-    * **no_medic-***: ``no_medic=True`` skips MEDIC via either route, so
-      nothing fires (``fmapless=False`` rules out the ANAT fallback).
-    """
+    """MEDIC is discovered via ``B0FieldIdentifier`` or ``IntendedFor``, and
+    suppressed by ``no_medic``."""
     bids_dir = str(tmp_path / 'medic_trigger')
     generate_bids_skeleton(bids_dir, skeleton)
     layout = gen_layout(bids_dir)
