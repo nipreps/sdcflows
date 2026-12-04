@@ -3,19 +3,14 @@ name: CI
 on:
   push:
     branches:
-      - master
       - main
       - maint/*
     tags:
       - '*'
   pull_request:
     branches:
-      - master
       - main
       - maint/*
-  schedule:
-    # 9am EST / 10am EDT Mondays
-    - cron: 0 14 * * 0
   # Allow job to be triggered manually from GitHub interface
   workflow_dispatch:
 
@@ -46,6 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
 
   cache-test-data:
@@ -65,6 +61,8 @@ jobs:
         large-packages: false
         swap-storage: false
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Git settings (pacify DataLad)
       run: |
         git config --global user.name 'NiPreps Bot'
@@ -79,7 +77,7 @@ jobs:
           --with-executables-from=git-annex
 
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
+      with: # zizmor: ignore[cache-poisoning] a corrupted cache cannot modify artifacts
         path: ${{ env.TEST_DATA_HOME }}
         key: data-cache-v4
     - name: Install test data
@@ -135,6 +133,7 @@ jobs:
         datalad get -r -J 2 -d ds007637/ ds007637/sub-04/ses-2/func/sub-04_ses-2_task-fracback_acq-MBME_echo-*_part-mag_bold.nii.gz ds007637/sub-04/ses-2/func/sub-04_ses-2_task-fracback_acq-MBME_echo-*_part-phase_bold.nii.gz
 
   test:
+    name: test (${{ matrix.environment }}, ${{ matrix.marks }})
     if: "!contains(github.event.head_commit.message, '[skip ci]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != 'nipreps/sdcflows'))"
     runs-on: ubuntu-latest
     needs: [cache-test-data]
@@ -147,24 +146,18 @@ jobs:
       AFNI_IMSAVE_WARNINGS: NO
       AFNI_TTATLAS_DATASET: /opt/afni/atlases
       AFNI_PLUGINPATH: /opt/afni/plugins
-      MARKS: ${{ matrix.marks }}
-      DEPENDS: ${{ matrix.dependencies }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
-        dependencies:  ["latest"] # , "pre"]
-        marks: ["fast"]
         include:
-          - python-version: "3.12"
-            dependencies: "min"
-            marks: "fast"
-          - python-version: "3.12"
-            dependencies: "latest"
-            marks: "slow"
-          - python-version: "3.14"
-            dependencies: "latest"
-            marks: "veryslow"
+          - environment: dev
+            marks: "not slow"
+          - environment: min
+            marks: "not slow"
+          - environment: dev
+            marks: "slow and not veryslow"
+          - environment: dev
+            marks: veryslow
 
     steps:
     - name: Free disk space
@@ -177,6 +170,9 @@ jobs:
         large-packages: false
         swap-storage: false
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
     - name: Install dependencies
       run: |
         sudo apt-get update
@@ -188,7 +184,7 @@ jobs:
                         libxm4 build-essential
 
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
+      with: # zizmor: ignore[cache-poisoning] a corrupted cache cannot modify artifacts
         path: /opt/afni
         key: afni-v1
         restore-keys: |
@@ -200,37 +196,20 @@ jobs:
           tcsh @update.afni.binaries -package linux_ubuntu_16_64 -bindir ${AFNI_HOME}
         fi
         ls -l ${AFNI_HOME}
-        echo "PATH=${AFNI_HOME}:$PATH" | tee -a $GITHUB_ENV
+        echo "${AFNI_HOME}" | tee -a "${GITHUB_PATH}"
 
-    - name: Install the latest version of uv
-      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+    - name: Set up pixi
+      uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
       with:
-        auto-update-conda: true
-        python-version: ${{ matrix.python-version }}
-        channels: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/,conda-forge,defaults
+        pixi-version: v0.85.0
+        environments: ${{ matrix.environment }}
+        locked: true
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      id: conda
-      env:
-        CACHE_NUM: v5
-      with:
-        path: |
-          ~/conda_pkgs_dir
-          /home/runner/.cache/pip
-        key: python-${{ matrix.python-version }}-${{ env.CACHE_NUM }}
-    - name: Install fsl and ANTs
-      run: |
-        conda install fsl-fugue fsl-topup ants
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
+      with: # zizmor: ignore[cache-poisoning] a corrupted cache cannot modify artifacts
         path: ~/.cache/templateflow
         key: tf-cache-v1
         restore-keys: |
           tf-cache-
-    - name: Get TemplateFlow's required objects
-      run: |
-        uv run tools/cache_templateflow.py
 
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -251,13 +230,17 @@ jobs:
         mkdir -p $( dirname $FS_LICENSE )
         echo "b2VzdGViYW5Ac3RhbmZvcmQuZWR1CjMwNzU2CiAqQ1MzYkJ5VXMxdTVNCiBGU2kvUGJsejJxR1V3Cg==" | base64 -d > $FS_LICENSE
 
-    - name: Install tox
+    - name: Check required tools
+      env:
+        ENVIRONMENT: ${{ matrix.environment }}
       run: |
-        uv tool install tox --with=tox-uv --with=tox-gh-actions
-    - name: Show tox config
-      run: tox c
-    - name: Run tox
-      run: tox -v --exit-and-dump-after 1200
+        pixi run -e "${ENVIRONMENT}" bash -c 'for t in 3dvolreg N4BiasFieldCorrection antsApplyTransforms antsRegistration prelude topup; do command -v "$t" >/dev/null || { echo "::error::missing $t"; exit 1; }; done'
+
+    - name: Run tests
+      env:
+        ENVIRONMENT: ${{ matrix.environment }}
+        MARKS: ${{ matrix.marks }}
+      run: pixi run -e "${ENVIRONMENT}" test -m "${MARKS}"
 
     - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
