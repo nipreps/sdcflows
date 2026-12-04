@@ -543,15 +543,7 @@ def find_estimators(
 
     # MEDIC: multi-echo BOLD with mag+phase parts — legacy ``IntendedFor`` path.
     #
-    # MEDIC is discovered from BIDS intent metadata only, never from file
-    # structure alone. The primary, BIDS-RECOMMENDED route is
-    # ``B0FieldIdentifier`` (handled by Step 1 above, where a complex
-    # multi-echo BOLD tagged with an identifier — the self-referential pattern
-    # BIDS endorses for images that estimate their own B0 field — is built as a
-    # MEDIC estimator). This block is the legacy fallback: when no
-    # ``B0FieldIdentifier`` is present, a complex multi-echo BOLD that declares
-    # ``IntendedFor`` is picked up here. Skipped entirely when ``no_medic`` is
-    # set or when ``B0FieldIdentifier`` metadata already drove discovery.
+    # Best-effort and not recommended.
     if not no_medic and not b0_ids:
         medic_seed_query = {
             **base_entities,
@@ -608,6 +600,10 @@ def find_estimators(
                 )
             else:
                 _log_debug_estimation(logger, e, layout.root)
+                logger.warning(
+                    f'MEDIC fieldmap detected using non-standard IntendedFor: {e.bids_id}. '
+                    'Support is best-effort. Use B0FieldIdentifiers instead.'
+                )
                 estimators.append(e)
 
     # Return estimators in a stable, deterministic order so the same dataset
