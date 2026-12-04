@@ -113,3 +113,6 @@ venv.bak/
 
 .*.swp
 line-contributors.txt
+
+# pixi environments
+.pixi/
