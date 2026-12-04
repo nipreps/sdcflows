@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="sdcflows.interfaces package" href="sdcflows.interfaces.html"><link rel="prev" title="sdcflows.data package" href="sdcflows.data.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.fieldmaps module - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
@@ -226,6 +226,7 @@
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -246,12 +247,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -308,14 +311,14 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="sdcflows.fieldmaps.EstimatorType">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">EstimatorType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#EstimatorType"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.EstimatorType" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a></p>
 <p>Represents different types of fieldmap estimation approach.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="sdcflows.fieldmaps.FieldmapEstimation">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">FieldmapEstimation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bids_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#FieldmapEstimation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapEstimation" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">FieldmapEstimation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bids_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#FieldmapEstimation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapEstimation" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Represent fieldmap estimation strategies.</p>
 <p>This class provides a consistent interface to all types of fieldmap estimation
 strategies.
@@ -331,6 +334,12 @@ and collects all the available metadata.</p>
 <dt class="sig sig-object py" id="sdcflows.fieldmaps.FieldmapEstimation.get_workflow">
 <span class="sig-name descname"><span class="pre">get_workflow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">set_inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#FieldmapEstimation.get_workflow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapEstimation.get_workflow" title="Link to this definition">¶</a></dt>
 <dd><p>Build the estimation workflow corresponding to this instance.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="sdcflows.fieldmaps.FieldmapEstimation.is_dynamic">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_dynamic</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapEstimation.is_dynamic" title="Link to this definition">¶</a></dt>
+<dd><p>The estimator emits a per-volume 4D fieldmap and no B-spline coefficients.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -361,8 +370,8 @@ and collects all the available metadata.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="sdcflows.fieldmaps.FieldmapFile">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">FieldmapFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">find_meta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.14)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#FieldmapFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapFile" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">FieldmapFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">find_meta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#FieldmapFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.FieldmapFile" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Represent a file that can be used in some fieldmap estimation method.</p>
 <p>The class will read metadata from a sidecar JSON with filename matching that
 of the file.
@@ -516,7 +525,7 @@ will overwrite metadata read from sidecar JSON.</p>
 <dl class="py exception">
 <dt class="sig sig-object py" id="sdcflows.fieldmaps.MetadataError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.fieldmaps.</span></span><span class="sig-name descname"><span class="pre">MetadataError</span></span><a class="reference internal" href="../_modules/sdcflows/fieldmaps.html#MetadataError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.fieldmaps.MetadataError" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
 <p>A better name for a specific value error.</p>
 </dd></dl>
 
@@ -533,8 +542,8 @@ will overwrite metadata read from sidecar JSON.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>filename</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.14)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – The file we want to search in indexes.</p></li>
-<li><p><strong>by</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.14)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a> (<code class="docutils literal notranslate"><span class="pre">IntendedFor</span></code> or <code class="docutils literal notranslate"><span class="pre">sources</span></code>)) – Index table in which the search should be performed.</p></li>
+<li><p><strong>filename</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – The file we want to search in indexes.</p></li>
+<li><p><strong>by</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a> (<code class="docutils literal notranslate"><span class="pre">IntendedFor</span></code> or <code class="docutils literal notranslate"><span class="pre">sources</span></code>)) – Index table in which the search should be performed.</p></li>
 </ul>
 </dd>
 </dl>
@@ -602,6 +611,7 @@ will overwrite metadata read from sidecar JSON.</p>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation</span></code></a><ul>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.bids_id"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.bids_id</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.get_workflow"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.get_workflow()</span></code></a></li>
+<li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.is_dynamic"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.is_dynamic</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.method"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.method</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.paths"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.paths()</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.fieldmaps.FieldmapEstimation.sanitized_id"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.sanitized_id</span></code></a></li>

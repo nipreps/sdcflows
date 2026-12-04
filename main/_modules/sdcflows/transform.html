@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.transform - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
@@ -225,6 +225,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -245,12 +246,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -404,15 +407,40 @@
         <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="c1"># The Jacobian determinant image is the amount of stretching in the PE direction.</span>
-    <span class="c1"># Using central differences accounts for the shift in neighboring voxels.</span>
-    <span class="c1"># The full Jacobian at each voxel would be a 3x3 matrix, but because there is</span>
-    <span class="c1"># only warping in one direction, we end up with a diagonal matrix with two 1s.</span>
-    <span class="c1"># The following is the other entry at each voxel, and hence the determinant.</span>
     <span class="k">if</span> <span class="n">jacobian</span><span class="p">:</span>
-        <span class="n">resampled</span> <span class="o">*=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">vsm</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">pe_info</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">resampled</span> <span class="o">*=</span> <span class="n">fieldmap_jacobian</span><span class="p">(</span><span class="n">vsm</span><span class="p">,</span> <span class="n">pe_info</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
     <span class="k">return</span> <span class="n">resampled</span>
+
+
+<div class="viewcode-block" id="fieldmap_jacobian">
+<a class="viewcode-back" href="../../api/sdcflows.transform.html#sdcflows.transform.fieldmap_jacobian">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fieldmap_jacobian</span><span class="p">(</span>
+    <span class="n">vsm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">pe_axis</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Voxel-wise Jacobian determinant of a one-axis (PE) EPI distortion.</span>
+
+<span class="sd">    EPI distortion only acts along the phase-encoding axis, so the full</span>
+<span class="sd">    3×3 Jacobian collapses to a diagonal with two 1s and one nontrivial</span>
+<span class="sd">    entry: :math:`|J| \approx 1 + \partial(\mathrm{VSM})/\partial(\mathrm{PE})`</span>
+<span class="sd">    (central differences capture the relative shift of neighboring voxels).</span>
+<span class="sd">    Multiplying a resampled EPI by this scalar field preserves total signal</span>
+<span class="sd">    through the regions that compress and expand under unwarping.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    vsm : :class:`numpy.ndarray`</span>
+<span class="sd">        Voxel shift map, :math:`\mathrm{VSM} = f_{\mathrm{Hz}}\cdot t_{\mathrm{ro}}`,</span>
+<span class="sd">        in voxel units. 3D ``(I, J, K)`` for a static fieldmap, or 4D</span>
+<span class="sd">        ``(I, J, K, T)`` for a per-volume dynamic fieldmap (e.g. MEDIC).</span>
+<span class="sd">        Signed by phase-encoding polarity and data orientation.</span>
+<span class="sd">    pe_axis : :obj:`int`</span>
+<span class="sd">        Spatial axis index (``0``, ``1`` or ``2``) along which the EPI distorts.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">vsm</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">pe_axis</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="worker">
@@ -427,6 +455,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Create one worker and attach it to the execution loop."""</span>
     <span class="k">async</span> <span class="k">with</span> <span class="n">semaphore</span><span class="p">:</span>
+        <span class="c1"># IMPORTANT - the coordinates array must be copied every time anew per thread.</span>
+        <span class="c1"># Copy only while holding the semaphore, to bound memory use.</span>
+        <span class="n">coordinates</span> <span class="o">=</span> <span class="n">coordinates</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
         <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">loop</span><span class="o">.</span><span class="n">run_in_executor</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">pe_info</span><span class="p">,</span> <span class="n">hmc_xfm</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">result</span></div>
@@ -462,7 +493,9 @@
 <span class="sd">        An array of shape (3, I, J, K) array providing the voxel (index) coordinates of</span>
 <span class="sd">        the reference image (i.e., interpolated points) before SDC/HMC.</span>
 <span class="sd">    fmap_hz : :obj:`~numpy.ndarray`</span>
-<span class="sd">        An array of shape (I, J, K) containing the displacement of each voxel in voxel units.</span>
+<span class="sd">        The :math:`B_0` field in Hz. 3D ``(I, J, K)`` for a field shared across</span>
+<span class="sd">        all volumes (static estimators), or 4D ``(I, J, K, T)`` for one field</span>
+<span class="sd">        per EPI volume (dynamic estimators, e.g. MEDIC).</span>
 <span class="sd">    pe_info : :obj:`tuple` of (:obj:`int`, :obj:`float`)</span>
 <span class="sd">        A tuple containing the index of the phase-encoding axis in the data array and</span>
 <span class="sd">        the readout time (including sign, if displacements must be reversed)</span>
@@ -504,27 +537,31 @@
     <span class="k">if</span> <span class="n">fulldataset</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
         <span class="n">fulldataset</span> <span class="o">=</span> <span class="n">fulldataset</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
 
-    <span class="n">func</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span>
-        <span class="n">_sdc_unwarp</span><span class="p">,</span>
-        <span class="n">jacobian</span><span class="o">=</span><span class="n">jacobian</span><span class="p">,</span>
-        <span class="n">fmap_hz</span><span class="o">=</span><span class="n">fmap_hz</span><span class="p">,</span>
-        <span class="n">output_dtype</span><span class="o">=</span><span class="n">output_dtype</span><span class="p">,</span>
-        <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
-        <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
-        <span class="n">cval</span><span class="o">=</span><span class="n">cval</span><span class="p">,</span>
-        <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="n">n_volumes</span> <span class="o">=</span> <span class="n">fulldataset</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
-    <span class="c1"># Create a worker task for each chunk</span>
+    <span class="c1"># A 3D field is shared across volumes; a 4D field has one volume per frame.</span>
+    <span class="k">if</span> <span class="n">fmap_hz</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">fmap_hz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">fmap_hz</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span> <span class="p">(</span><span class="o">*</span><span class="n">fmap_hz</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">n_volumes</span><span class="p">))</span>
+
+    <span class="c1"># Create a worker task for each volume</span>
     <span class="n">tasks</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">volid</span><span class="p">,</span> <span class="n">volume</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">rollaxis</span><span class="p">(</span><span class="n">fulldataset</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)):</span>
         <span class="n">xfm</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">xfms</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">xfms</span><span class="p">[</span><span class="n">volid</span><span class="p">]</span>
+        <span class="n">func</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span>
+            <span class="n">_sdc_unwarp</span><span class="p">,</span>
+            <span class="n">jacobian</span><span class="o">=</span><span class="n">jacobian</span><span class="p">,</span>
+            <span class="n">fmap_hz</span><span class="o">=</span><span class="n">fmap_hz</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">volid</span><span class="p">],</span>
+            <span class="n">output_dtype</span><span class="o">=</span><span class="n">output_dtype</span><span class="p">,</span>
+            <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+            <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
+            <span class="n">cval</span><span class="o">=</span><span class="n">cval</span><span class="p">,</span>
+            <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
+        <span class="p">)</span>
 
-        <span class="c1"># IMPORTANT - the coordinates array must be copied every time anew per thread</span>
         <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span>
             <span class="n">worker</span><span class="p">(</span>
                 <span class="n">volume</span><span class="p">,</span>
-                <span class="n">coordinates</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+                <span class="n">coordinates</span><span class="p">,</span>
                 <span class="n">pe_info</span><span class="p">[</span><span class="n">volid</span><span class="p">],</span>
                 <span class="n">xfm</span><span class="p">,</span>
                 <span class="n">func</span><span class="p">,</span>
@@ -551,10 +588,15 @@
 
     <span class="n">coeffs</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">ib</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="w">    </span><span class="sd">"""B-Spline coefficients (one value per control point)."""</span>
-    <span class="n">mapped</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">ib</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">mapped</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">ib</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A cache of the interpolated field in Hz (i.e., the fieldmap *mapped* on to the</span>
-<span class="sd">    target image we want to correct).</span>
+<span class="sd">    The fieldmap in Hz, mapped onto the target image we want to correct.</span>
+
+<span class="sd">    Populated by :meth:`fit` from :attr:`coeffs` (static B-Spline estimators),</span>
+<span class="sd">    or supplied directly at construction when the field is already on the</span>
+<span class="sd">    target grid (dynamic estimators, e.g. MEDIC). May be 3D ``(I, J, K)`` —</span>
+<span class="sd">    one field shared by every EPI volume — or 4D ``(I, J, K, T)`` — one field</span>
+<span class="sd">    per volume.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="B0FieldTransform.fit">
@@ -771,61 +813,39 @@
         <span class="c1"># Make sure the data array has all cosines positive (i.e., no axes are flipped)</span>
         <span class="n">moving</span><span class="p">,</span> <span class="n">axcodes</span> <span class="o">=</span> <span class="n">ensure_positive_cosines</span><span class="p">(</span><span class="n">moving</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">warn</span><span class="p">(</span>
-                <span class="s1">'The fieldmap has been already fit, the user is responsible for '</span>
-                <span class="s1">'ensuring the parameters of the EPI target are consistent.'</span><span class="p">,</span>
-                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">coeffs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s1">'B0FieldTransform needs either B-Spline coefficients (coeffs) to fit, '</span>
+                <span class="s1">'or a pre-gridded fieldmap in Hz (mapped) to resample with.'</span>
             <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">coeffs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Pre-gridded field (e.g., MEDIC): already on the target grid.</span>
+            <span class="n">fmap_img</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ensure_positive_cosines</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mapped</span><span class="p">)</span>
+            <span class="c1"># No resampling happens here, so the grids must match exactly.</span>
+            <span class="k">if</span> <span class="n">fmap_img</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">!=</span> <span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span>
+                <span class="n">fmap_img</span><span class="o">.</span><span class="n">affine</span><span class="p">,</span> <span class="n">moving</span><span class="o">.</span><span class="n">affine</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-4</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s1">'Pre-gridded fieldmap must share the voxel grid of the EPI target; got '</span>
+                    <span class="sa">f</span><span class="s1">'shape </span><span class="si">{</span><span class="n">fmap_img</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="si">}</span><span class="s1"> vs. </span><span class="si">{</span><span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="si">}</span><span class="s1"> and affines</span><span class="se">\n</span><span class="s1">'</span>
+                    <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">fmap_img</span><span class="o">.</span><span class="n">affine</span><span class="si">}</span><span class="se">\n</span><span class="s1">vs.</span><span class="se">\n</span><span class="si">{</span><span class="n">moving</span><span class="o">.</span><span class="n">affine</span><span class="si">}</span><span class="s1">'</span>
+                <span class="p">)</span>
+            <span class="n">fmap_hz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asanyarray</span><span class="p">(</span><span class="n">fmap_img</span><span class="o">.</span><span class="n">dataobj</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s1">'float32'</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Generate warp field (before ensuring positive cosines)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">moving</span><span class="p">,</span> <span class="n">xfm_data2fmap</span><span class="o">=</span><span class="n">xfm_data2fmap</span><span class="p">,</span> <span class="n">approx</span><span class="o">=</span><span class="n">approx</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">warn</span><span class="p">(</span>
+                    <span class="s1">'The fieldmap has been already fit, the user is responsible for '</span>
+                    <span class="s1">'ensuring the parameters of the EPI target are consistent.'</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Generate warp field (before ensuring positive cosines)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">moving</span><span class="p">,</span> <span class="n">xfm_data2fmap</span><span class="o">=</span><span class="n">xfm_data2fmap</span><span class="p">,</span> <span class="n">approx</span><span class="o">=</span><span class="n">approx</span><span class="p">)</span>
+            <span class="n">fmap_hz</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span><span class="o">.</span><span class="n">get_fdata</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s1">'float32'</span><span class="p">)</span>
 
-        <span class="c1"># Squeeze non-spatial dimensions</span>
-        <span class="n">newshape</span> <span class="o">=</span> <span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">dim</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="k">if</span> <span class="n">dim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">arrayproxy</span><span class="o">.</span><span class="n">reshape_dataobj</span><span class="p">(</span><span class="n">moving</span><span class="o">.</span><span class="n">dataobj</span><span class="p">,</span> <span class="n">newshape</span><span class="p">)</span>
-        <span class="n">ndim</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">ndim</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-        <span class="n">n_volumes</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">4</span> <span class="k">else</span> <span class="mi">1</span>
-        <span class="n">output_dtype</span> <span class="o">=</span> <span class="n">output_dtype</span> <span class="ow">or</span> <span class="n">moving</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">get_data_dtype</span><span class="p">()</span>
-
-        <span class="c1"># Prepare input parameters</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">pe_dir</span> <span class="o">=</span> <span class="p">[</span><span class="n">pe_dir</span><span class="p">]</span>
-
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ro_time</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
-            <span class="n">ro_time</span> <span class="o">=</span> <span class="p">[</span><span class="n">ro_time</span><span class="p">]</span>
-
-        <span class="k">if</span> <span class="n">n_volumes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">pe_dir</span> <span class="o">*=</span> <span class="n">n_volumes</span>
-
-        <span class="k">if</span> <span class="n">n_volumes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ro_time</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">ro_time</span> <span class="o">*=</span> <span class="n">n_volumes</span>
-
-        <span class="n">pe_info</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">vol_pe_dir</span><span class="p">,</span> <span class="n">vol_ro_time</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">,</span> <span class="n">ro_time</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-            <span class="n">pe_axis</span> <span class="o">=</span> <span class="s1">'ijk'</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">vol_pe_dir</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="c1"># Displacements are reversed if either is true (after ensuring positive cosines)</span>
-            <span class="n">flip</span> <span class="o">=</span> <span class="p">(</span><span class="n">axcodes</span><span class="p">[</span><span class="n">pe_axis</span><span class="p">]</span> <span class="ow">in</span> <span class="s1">'LPI'</span><span class="p">)</span> <span class="o">^</span> <span class="n">vol_pe_dir</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'-'</span><span class="p">)</span>
-
-            <span class="n">pe_info</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pe_axis</span><span class="p">,</span> <span class="o">-</span><span class="n">vol_ro_time</span> <span class="k">if</span> <span class="n">flip</span> <span class="k">else</span> <span class="n">vol_ro_time</span><span class="p">))</span>
-
-        <span class="c1"># Reference image's voxel coordinates (in voxel units)</span>
-        <span class="n">voxcoords</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">nt</span><span class="o">.</span><span class="n">linear</span><span class="o">.</span><span class="n">Affine</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="n">moving</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">reference</span><span class="o">.</span><span class="n">ndindex</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">ndim</span><span class="p">,</span> <span class="o">*</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="n">ndim</span><span class="p">]))</span>
-            <span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Convert head-motion transforms to voxel-to-voxel:</span>
+        <span class="c1"># Head-motion compensation is not yet wired through the unwarp.</span>
         <span class="k">if</span> <span class="n">xfms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># if len(xfms) != n_volumes:</span>
-            <span class="c1">#     raise RuntimeError(</span>
-            <span class="c1">#         f"Number of head-motion estimates ({len(xfms)}) does not match the "</span>
-            <span class="c1">#         f"number of volumes ({n_volumes})"</span>
-            <span class="c1">#     )</span>
-            <span class="c1"># vox2ras = moving.affine.copy()</span>
-            <span class="c1"># ras2vox = np.linalg.inv(vox2ras)</span>
-            <span class="c1"># xfms = [ras2vox @ xfm @ vox2ras for xfm in xfms]</span>
             <span class="n">xfms</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="n">warn</span><span class="p">(</span>
                 <span class="s1">'Head-motion compensating (realignment) transforms are ignored when applying '</span>
@@ -834,30 +854,22 @@
                 <span class="n">stacklevel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
             <span class="p">)</span>
 
-        <span class="c1"># Resample</span>
-        <span class="n">resampled</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="n">unwarp_parallel</span><span class="p">(</span>
-                <span class="n">data</span><span class="p">,</span>
-                <span class="n">voxcoords</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">mapped</span><span class="o">.</span><span class="n">get_fdata</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s1">'float32'</span><span class="p">),</span>  <span class="c1"># fieldmap in Hz</span>
-                <span class="n">pe_info</span><span class="p">,</span>
-                <span class="n">xfms</span><span class="p">,</span>
-                <span class="n">jacobian</span><span class="p">,</span>
-                <span class="n">output_dtype</span><span class="o">=</span><span class="s1">'float32'</span><span class="p">,</span>
-                <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
-                <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
-                <span class="n">cval</span><span class="o">=</span><span class="n">cval</span><span class="p">,</span>
-                <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
-                <span class="n">max_concurrent</span><span class="o">=</span><span class="n">num_threads</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">(),</span> <span class="mi">12</span><span class="p">),</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">allow_negative</span><span class="p">:</span>
-            <span class="n">resampled</span><span class="p">[</span><span class="n">resampled</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">cval</span>
-
-        <span class="n">moved</span> <span class="o">=</span> <span class="n">moving</span><span class="o">.</span><span class="vm">__class__</span><span class="p">(</span><span class="n">resampled</span><span class="p">,</span> <span class="n">moving</span><span class="o">.</span><span class="n">affine</span><span class="p">,</span> <span class="n">moving</span><span class="o">.</span><span class="n">header</span><span class="p">)</span>
-        <span class="n">moved</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">set_data_dtype</span><span class="p">(</span><span class="n">output_dtype</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">reorient_image</span><span class="p">(</span><span class="n">moved</span><span class="p">,</span> <span class="n">axcodes</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">_resample_with_fieldmap</span><span class="p">(</span>
+            <span class="n">moving</span><span class="p">,</span>
+            <span class="n">axcodes</span><span class="p">,</span>
+            <span class="n">fmap_hz</span><span class="p">,</span>
+            <span class="n">pe_dir</span><span class="p">,</span>
+            <span class="n">ro_time</span><span class="p">,</span>
+            <span class="n">xfms</span><span class="o">=</span><span class="n">xfms</span><span class="p">,</span>
+            <span class="n">jacobian</span><span class="o">=</span><span class="n">jacobian</span><span class="p">,</span>
+            <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+            <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
+            <span class="n">cval</span><span class="o">=</span><span class="n">cval</span><span class="p">,</span>
+            <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
+            <span class="n">output_dtype</span><span class="o">=</span><span class="n">output_dtype</span><span class="p">,</span>
+            <span class="n">num_threads</span><span class="o">=</span><span class="n">num_threads</span><span class="p">,</span>
+            <span class="n">allow_negative</span><span class="o">=</span><span class="n">allow_negative</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="B0FieldTransform.to_displacements">
@@ -886,6 +898,100 @@
         <span class="k">return</span> <span class="n">fmap_to_disp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mapped</span><span class="p">,</span> <span class="n">ro_time</span><span class="p">,</span> <span class="n">pe_dir</span><span class="p">,</span> <span class="n">itk_format</span><span class="o">=</span><span class="n">itk_format</span><span class="p">)</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resample_with_fieldmap</span><span class="p">(</span>
+    <span class="n">moving</span><span class="p">,</span>
+    <span class="n">axcodes</span><span class="p">,</span>
+    <span class="n">fmap_hz</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">pe_dir</span><span class="p">,</span>
+    <span class="n">ro_time</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">xfms</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">jacobian</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'constant'</span><span class="p">,</span>
+    <span class="n">cval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">prefilter</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">output_dtype</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">allow_negative</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resample ``moving`` through an on-grid Hz fieldmap (3D or 4D).</span>
+
+<span class="sd">    Shared core of :meth:`B0FieldTransform.apply`. ``fmap_hz`` must be:</span>
+
+<span class="sd">    * **co-gridded with** ``moving`` — sampled on the same voxel lattice, so the</span>
+<span class="sd">      per-voxel ``fmap_hz * ro_time`` scaling and the coordinate shift broadcast</span>
+<span class="sd">      element-wise; and</span>
+<span class="sd">    * valued in the **undistorted (target) sense** — one Hz value per *output*</span>
+<span class="sd">      voxel (the field at the true location that maps to that voxel).</span>
+
+<span class="sd">    ``moving`` must be reoriented to positive direction cosines.</span>
+
+<span class="sd">    A 3D ``fmap_hz`` is shared across all EPI volumes; a 4D ``fmap_hz`` carries</span>
+<span class="sd">    one Hz volume per EPI frame and must match the number of volumes.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Squeeze non-spatial dimensions</span>
+    <span class="n">newshape</span> <span class="o">=</span> <span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">dim</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">moving</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="k">if</span> <span class="n">dim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asanyarray</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">arrayproxy</span><span class="o">.</span><span class="n">reshape_dataobj</span><span class="p">(</span><span class="n">moving</span><span class="o">.</span><span class="n">dataobj</span><span class="p">,</span> <span class="n">newshape</span><span class="p">))</span>
+    <span class="n">ndim</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">ndim</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">n_volumes</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">4</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">output_dtype</span> <span class="o">=</span> <span class="n">output_dtype</span> <span class="ow">or</span> <span class="n">moving</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">get_data_dtype</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">fmap_hz</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">fmap_hz</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_volumes</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'Dynamic fieldmap frame count (</span><span class="si">{</span><span class="n">fmap_hz</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s1">) does not match '</span>
+            <span class="sa">f</span><span class="s1">'EPI volumes (</span><span class="si">{</span><span class="n">n_volumes</span><span class="si">}</span><span class="s1">).'</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Prepare input parameters</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">pe_dir</span> <span class="o">=</span> <span class="p">[</span><span class="n">pe_dir</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ro_time</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="n">ro_time</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">ro_time</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">n_volumes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">pe_dir</span> <span class="o">=</span> <span class="n">pe_dir</span> <span class="o">*</span> <span class="n">n_volumes</span>
+    <span class="k">if</span> <span class="n">n_volumes</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ro_time</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">ro_time</span> <span class="o">=</span> <span class="n">ro_time</span> <span class="o">*</span> <span class="n">n_volumes</span>
+
+    <span class="n">pe_info</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">vol_pe_dir</span><span class="p">,</span> <span class="n">vol_ro_time</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pe_dir</span><span class="p">,</span> <span class="n">ro_time</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="n">pe_axis</span> <span class="o">=</span> <span class="s1">'ijk'</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">vol_pe_dir</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="c1"># Displacements are reversed if either is true (after ensuring positive cosines)</span>
+        <span class="n">flip</span> <span class="o">=</span> <span class="p">(</span><span class="n">axcodes</span><span class="p">[</span><span class="n">pe_axis</span><span class="p">]</span> <span class="ow">in</span> <span class="s1">'LPI'</span><span class="p">)</span> <span class="o">^</span> <span class="n">vol_pe_dir</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'-'</span><span class="p">)</span>
+        <span class="n">pe_info</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pe_axis</span><span class="p">,</span> <span class="o">-</span><span class="n">vol_ro_time</span> <span class="k">if</span> <span class="n">flip</span> <span class="k">else</span> <span class="n">vol_ro_time</span><span class="p">))</span>
+
+    <span class="c1"># Reference image's voxel coordinates (in voxel units)</span>
+    <span class="n">voxcoords</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">nt</span><span class="o">.</span><span class="n">linear</span><span class="o">.</span><span class="n">Affine</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="n">moving</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reference</span><span class="o">.</span><span class="n">ndindex</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">ndim</span><span class="p">,</span> <span class="o">*</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="n">ndim</span><span class="p">]))</span>
+        <span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="n">resampled</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">unwarp_parallel</span><span class="p">(</span>
+            <span class="n">data</span><span class="p">,</span>
+            <span class="n">voxcoords</span><span class="p">,</span>
+            <span class="n">fmap_hz</span><span class="p">,</span>
+            <span class="n">pe_info</span><span class="p">,</span>
+            <span class="n">xfms</span><span class="p">,</span>
+            <span class="n">jacobian</span><span class="p">,</span>
+            <span class="n">output_dtype</span><span class="o">=</span><span class="s1">'float32'</span><span class="p">,</span>
+            <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+            <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
+            <span class="n">cval</span><span class="o">=</span><span class="n">cval</span><span class="p">,</span>
+            <span class="n">prefilter</span><span class="o">=</span><span class="n">prefilter</span><span class="p">,</span>
+            <span class="n">max_concurrent</span><span class="o">=</span><span class="n">num_threads</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">(),</span> <span class="mi">12</span><span class="p">),</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">allow_negative</span><span class="p">:</span>
+        <span class="n">resampled</span><span class="p">[</span><span class="n">resampled</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">cval</span>
+
+    <span class="n">moved</span> <span class="o">=</span> <span class="n">moving</span><span class="o">.</span><span class="vm">__class__</span><span class="p">(</span><span class="n">resampled</span><span class="p">,</span> <span class="n">moving</span><span class="o">.</span><span class="n">affine</span><span class="p">,</span> <span class="n">moving</span><span class="o">.</span><span class="n">header</span><span class="p">)</span>
+    <span class="n">moved</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">set_data_dtype</span><span class="p">(</span><span class="n">output_dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">reorient_image</span><span class="p">(</span><span class="n">moved</span><span class="p">,</span> <span class="n">axcodes</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="fmap_to_disp">

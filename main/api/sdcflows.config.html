@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="sdcflows.data package" href="sdcflows.data.html"><link rel="prev" title="sdcflows.cli.workflow module" href="sdcflows.cli.workflow.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.config module - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
@@ -226,6 +226,7 @@
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -246,12 +247,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -440,10 +443,10 @@ graph is built across processes.</p>
 <p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">config</span></code> is responsible for other conveniency actions.</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Switching Python’s <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.14)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multiprocessing</span></code></a> to <em>forkserver</em> mode.</p></li>
+<li><p>Switching Python’s <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multiprocessing</span></code></a> to <em>forkserver</em> mode.</p></li>
 <li><p>Set up a filter for warnings as early as possible.</p></li>
 <li><p>Automated I/O magic operations. Some conversions need to happen in the
-store/load processes (e.g., from/to <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.14)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Path</span></code></a> &lt;-&gt; <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.14)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>,
+store/load processes (e.g., from/to <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Path</span></code></a> &lt;-&gt; <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>,
 <a class="reference external" href="https://bids-standard.github.io/pybids/generated/bids.layout.BIDSLayout.html#bids.layout.BIDSLayout" title="(in PyBIDS v0.22.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">BIDSLayout</span></code></a>, etc.)</p></li>
 </ul>
 </div></blockquote>
@@ -486,7 +489,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="sdcflows.config.environment.free_mem">
-<span class="sig-name descname"><span class="pre">free_mem</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#sdcflows.config.environment.free_mem" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">free_mem</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">11.7</span></span><a class="headerlink" href="#sdcflows.config.environment.free_mem" title="Link to this definition">¶</a></dt>
 <dd><p>Free memory at start.</p>
 </dd></dl>
 
@@ -516,7 +519,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="sdcflows.config.environment.total_memory">
-<span class="sig-name descname"><span class="pre">total_memory</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">15.614940643310547</span></span><a class="headerlink" href="#sdcflows.config.environment.total_memory" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">total_memory</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">15.608436584472656</span></span><a class="headerlink" href="#sdcflows.config.environment.total_memory" title="Link to this definition">¶</a></dt>
 <dd><p>Total memory available, in GB.</p>
 </dd></dl>
 
@@ -637,7 +640,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="sdcflows.config.execution.run_uuid">
-<span class="sig-name descname"><span class="pre">run_uuid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'20261002-194108_6e3cc7c0-ef8b-45ab-bbb9-2527087452cf'</span></span><a class="headerlink" href="#sdcflows.config.execution.run_uuid" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">run_uuid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'20261204-192415_42f11a04-70fe-4786-9a3e-89ff4af024c7'</span></span><a class="headerlink" href="#sdcflows.config.execution.run_uuid" title="Link to this definition">¶</a></dt>
 <dd><p>Unique identifier of this particular run.</p>
 </dd></dl>
 
@@ -675,7 +678,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 
 <dl class="py data">
 <dt class="sig sig-object py" id="sdcflows.config.file_path">
-<span class="sig-prename descclassname"><span class="pre">sdcflows.config.</span></span><span class="sig-name descname"><span class="pre">file_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.14)"><span class="pre">Path</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#sdcflows.config.file_path" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">sdcflows.config.</span></span><span class="sig-name descname"><span class="pre">file_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#sdcflows.config.file_path" title="Link to this definition">¶</a></dt>
 <dd><p>Path to configuration file.</p>
 </dd></dl>
 
@@ -700,7 +703,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 <dl class="py class">
 <dt class="sig sig-object py" id="sdcflows.config.loggers">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sdcflows.config.</span></span><span class="sig-name descname"><span class="pre">loggers</span></span><a class="reference internal" href="../_modules/sdcflows/config.html#loggers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sdcflows.config.loggers" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Keep loggers easily accessible (see <a class="reference internal" href="#sdcflows.config.loggers.init" title="sdcflows.config.loggers.init"><code class="xref py py-func docutils literal notranslate"><span class="pre">init()</span></code></a>).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="sdcflows.config.loggers.cli">
@@ -862,6 +865,12 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="sdcflows.config.workflow.no_medic">
+<span class="sig-name descname"><span class="pre">no_medic</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#sdcflows.config.workflow.no_medic" title="Link to this definition">¶</a></dt>
+<dd><p>Disable MEDIC fieldmap estimation</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="sdcflows.config.workflow.species">
 <span class="sig-name descname"><span class="pre">species</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'human'</span></span><a class="headerlink" href="#sdcflows.config.workflow.species" title="Link to this definition">¶</a></dt>
 <dd><p>Subject species to choose most appropriate template</p>
@@ -1011,6 +1020,7 @@ opt-out using the <code class="docutils literal notranslate"><span class="pre">-
 <li><a class="reference internal" href="#sdcflows.config.workflow"><code class="docutils literal notranslate"><span class="pre">workflow</span></code></a><ul>
 <li><a class="reference internal" href="#sdcflows.config.workflow.analysis_level"><code class="docutils literal notranslate"><span class="pre">workflow.analysis_level</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.config.workflow.fmapless"><code class="docutils literal notranslate"><span class="pre">workflow.fmapless</span></code></a></li>
+<li><a class="reference internal" href="#sdcflows.config.workflow.no_medic"><code class="docutils literal notranslate"><span class="pre">workflow.no_medic</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.config.workflow.species"><code class="docutils literal notranslate"><span class="pre">workflow.species</span></code></a></li>
 <li><a class="reference internal" href="#sdcflows.config.workflow.template_id"><code class="docutils literal notranslate"><span class="pre">workflow.template_id</span></code></a></li>
 </ul>

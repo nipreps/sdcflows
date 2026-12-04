@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.interfaces.reportlets - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -225,6 +225,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -245,12 +246,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -376,18 +379,26 @@
 
         <span class="n">fmapnii</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">squeeze_image</span><span class="p">(</span><span class="n">rotate_affine</span><span class="p">(</span><span class="n">load_img</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">fieldmap</span><span class="p">),</span> <span class="n">rot</span><span class="o">=</span><span class="n">canonical_r</span><span class="p">))</span>
 
+        <span class="n">frame</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">if</span> <span class="n">fmapnii</span><span class="o">.</span><span class="n">dataobj</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">tstep</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">four_to_three</span><span class="p">(</span><span class="n">fmapnii</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">tstep</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">four_to_three</span><span class="p">(</span><span class="n">fmapnii</span><span class="p">)):</span>
                 <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asanyarray</span><span class="p">(</span><span class="n">tstep</span><span class="o">.</span><span class="n">dataobj</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">):</span>
-                    <span class="n">fmapnii</span> <span class="o">=</span> <span class="n">tstep</span>
+                    <span class="n">fmapnii</span><span class="p">,</span> <span class="n">frame</span> <span class="o">=</span> <span class="n">tstep</span><span class="p">,</span> <span class="n">idx</span>
                     <span class="k">break</span>
+
+        <span class="c1"># Dynamic estimators (e.g., MEDIC) pair a 4D fieldmap with a per-frame</span>
+        <span class="c1"># reference and mask; show the frame that matches the fieldmap snapshot.</span>
+        <span class="n">movnii</span> <span class="o">=</span> <span class="n">refnii</span> <span class="o">=</span> <span class="n">_pick_frame</span><span class="p">(</span><span class="n">movnii</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">isdefined</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">moving</span><span class="p">):</span>
             <span class="n">movnii</span> <span class="o">=</span> <span class="n">rotate_affine</span><span class="p">(</span><span class="n">load_img</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">moving</span><span class="p">),</span> <span class="n">rot</span><span class="o">=</span><span class="n">canonical_r</span><span class="p">)</span>
+            <span class="n">movnii</span> <span class="o">=</span> <span class="n">_pick_frame</span><span class="p">(</span><span class="n">movnii</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 
         <span class="n">contour_nii</span> <span class="o">=</span> <span class="n">mask_nii</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">isdefined</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">mask</span><span class="p">):</span>
-            <span class="n">contour_nii</span> <span class="o">=</span> <span class="n">rotate_affine</span><span class="p">(</span><span class="n">load_img</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">mask</span><span class="p">),</span> <span class="n">rot</span><span class="o">=</span><span class="n">canonical_r</span><span class="p">)</span>
+            <span class="n">contour_nii</span> <span class="o">=</span> <span class="n">_pick_frame</span><span class="p">(</span>
+                <span class="n">rotate_affine</span><span class="p">(</span><span class="n">load_img</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">mask</span><span class="p">),</span> <span class="n">rot</span><span class="o">=</span><span class="n">canonical_r</span><span class="p">),</span> <span class="n">frame</span>
+            <span class="p">)</span>
             <span class="n">maskdata</span> <span class="o">=</span> <span class="n">contour_nii</span><span class="o">.</span><span class="n">get_fdata</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">mask_nii</span> <span class="o">=</span> <span class="n">threshold_img</span><span class="p">(</span><span class="n">refnii</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">)</span>
@@ -441,6 +452,14 @@
             <span class="n">out_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_out_report</span><span class="p">,</span>
         <span class="p">)</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pick_frame</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">frame</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return ``frame`` of a 4D image (clamped to its length), or ``img`` if 3D."""</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">squeeze_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">img</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">img</span>
+    <span class="k">return</span> <span class="n">img</span><span class="o">.</span><span class="n">slicer</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
 </pre></div>
         </article>
       </div>

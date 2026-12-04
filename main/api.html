@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="sdcflows.cli package" href="api/sdcflows.cli.html"><link rel="prev" title="Standalone command line usage" href="cli.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Library API (application program interface) - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
@@ -226,6 +226,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -246,12 +247,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -404,6 +407,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow"><code class="docutils literal notranslate"><span class="pre">workflow</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow.analysis_level"><code class="docutils literal notranslate"><span class="pre">workflow.analysis_level</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow.fmapless"><code class="docutils literal notranslate"><span class="pre">workflow.fmapless</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow.no_medic"><code class="docutils literal notranslate"><span class="pre">workflow.no_medic</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow.species"><code class="docutils literal notranslate"><span class="pre">workflow.species</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.config.html#sdcflows.config.workflow.template_id"><code class="docutils literal notranslate"><span class="pre">workflow.template_id</span></code></a></li>
 </ul>
@@ -423,6 +427,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.bids_id"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.bids_id</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.get_workflow"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.get_workflow()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.is_dynamic"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.is_dynamic</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.method"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.method</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.paths"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.paths()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.sanitized_id"><code class="docutils literal notranslate"><span class="pre">FieldmapEstimation.sanitized_id</span></code></a></li>
@@ -491,6 +496,12 @@
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.interfaces.utils.html#sdcflows.interfaces.utils.UniformGrid"><code class="docutils literal notranslate"><span class="pre">UniformGrid</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.ComputeFieldmap"><code class="docutils literal notranslate"><span class="pre">ComputeFieldmap</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.UnwrapPhase"><code class="docutils literal notranslate"><span class="pre">UnwrapPhase</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.WarpkitBaseInterface"><code class="docutils literal notranslate"><span class="pre">WarpkitBaseInterface</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -505,6 +516,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html#sdcflows.transform.disp_to_fmap"><code class="docutils literal notranslate"><span class="pre">disp_to_fmap()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html#sdcflows.transform.fieldmap_jacobian"><code class="docutils literal notranslate"><span class="pre">fieldmap_jacobian()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html#sdcflows.transform.fmap_to_disp"><code class="docutils literal notranslate"><span class="pre">fmap_to_disp()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html#sdcflows.transform.grid_bspline_weights"><code class="docutils literal notranslate"><span class="pre">grid_bspline_weights()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html#sdcflows.transform.unwarp_parallel"><code class="docutils literal notranslate"><span class="pre">unwarp_parallel()</span></code></a></li>
@@ -585,6 +597,10 @@
 <li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.apply.correction.html#sdcflows.workflows.apply.correction.init_unwarp_wf"><code class="docutils literal notranslate"><span class="pre">init_unwarp_wf()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l5"><a class="reference internal" href="api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.apply.dynamic.html#sdcflows.workflows.apply.dynamic.init_dynamic_unwarp_wf"><code class="docutils literal notranslate"><span class="pre">init_dynamic_unwarp_wf()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l5"><a class="reference internal" href="api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a><ul>
 <li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.apply.registration.html#sdcflows.workflows.apply.registration.init_coeff2epi_wf"><code class="docutils literal notranslate"><span class="pre">init_coeff2epi_wf()</span></code></a></li>
 </ul>
@@ -603,6 +619,10 @@
 <li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_fmap_wf"><code class="docutils literal notranslate"><span class="pre">init_fmap_wf()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_magnitude_wf"><code class="docutils literal notranslate"><span class="pre">init_magnitude_wf()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_phdiff_wf"><code class="docutils literal notranslate"><span class="pre">init_phdiff_wf()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/sdcflows.workflows.fit.medic.html#sdcflows.workflows.fit.medic.init_medic_wf"><code class="docutils literal notranslate"><span class="pre">init_medic_wf()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l5"><a class="reference internal" href="api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a><ul>

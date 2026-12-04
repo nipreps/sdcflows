@@ -13,5 +13,6 @@ Submodules
 
    sdcflows.workflows.fit.base
    sdcflows.workflows.fit.fieldmap
+   sdcflows.workflows.fit.medic
    sdcflows.workflows.fit.pepolar
    sdcflows.workflows.fit.syn

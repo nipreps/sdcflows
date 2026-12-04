@@ -12,4 +12,5 @@ Submodules
    :maxdepth: 1
 
    sdcflows.workflows.apply.correction
+   sdcflows.workflows.apply.dynamic
    sdcflows.workflows.apply.registration

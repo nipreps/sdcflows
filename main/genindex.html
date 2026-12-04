@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="#"><link rel="search" title="Search" href="search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 --><title>Index - sdcflows 0+unknown documentation</title>
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 --><title>Index - sdcflows 0+unknown documentation</title>
 <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -224,6 +224,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -244,12 +245,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -379,11 +382,13 @@
 </li>
         <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.clear_registry">clear_registry() (in module sdcflows.fieldmaps)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/sdcflows.config.html#sdcflows.config.loggers.cli">cli (sdcflows.config.loggers attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/sdcflows.transform.html#sdcflows.transform.B0FieldTransform.coeffs">coeffs (sdcflows.transform.B0FieldTransform attribute)</a>
+</li>
+        <li><a href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.ComputeFieldmap">ComputeFieldmap (class in sdcflows.interfaces.warpkit)</a>
 </li>
         <li><a href="api/sdcflows.interfaces.utils.html#sdcflows.interfaces.utils.ConvertWarp">ConvertWarp (class in sdcflows.interfaces.utils)</a>
 </li>
@@ -463,6 +468,8 @@
   <h2>F</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api/sdcflows.transform.html#sdcflows.transform.fieldmap_jacobian">fieldmap_jacobian() (in module sdcflows.transform)</a>
+</li>
         <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation">FieldmapEstimation (class in sdcflows.fieldmaps)</a>
 </li>
         <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapFile">FieldmapFile (class in sdcflows.fieldmaps)</a>
@@ -475,10 +482,10 @@
 </li>
         <li><a href="api/sdcflows.utils.wrangler.html#sdcflows.utils.wrangler.find_estimators">find_estimators() (in module sdcflows.utils.wrangler)</a>
 </li>
-        <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapFile.find_meta">find_meta (sdcflows.fieldmaps.FieldmapFile attribute)</a>
-</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapFile.find_meta">find_meta (sdcflows.fieldmaps.FieldmapFile attribute)</a>
+</li>
         <li><a href="api/sdcflows.transform.html#sdcflows.transform.B0FieldTransform.fit">fit() (sdcflows.transform.B0FieldTransform method)</a>
 </li>
         <li><a href="api/sdcflows.interfaces.utils.html#sdcflows.interfaces.utils.Flatten">Flatten (class in sdcflows.interfaces.utils)</a>
@@ -547,6 +554,8 @@
 </li>
         <li><a href="api/sdcflows.workflows.apply.registration.html#sdcflows.workflows.apply.registration.init_coeff2epi_wf">init_coeff2epi_wf() (in module sdcflows.workflows.apply.registration)</a>
 </li>
+        <li><a href="api/sdcflows.workflows.apply.dynamic.html#sdcflows.workflows.apply.dynamic.init_dynamic_unwarp_wf">init_dynamic_unwarp_wf() (in module sdcflows.workflows.apply.dynamic)</a>
+</li>
         <li><a href="api/sdcflows.workflows.outputs.html#sdcflows.workflows.outputs.init_fmap_derivatives_wf">init_fmap_derivatives_wf() (in module sdcflows.workflows.outputs)</a>
 </li>
         <li><a href="api/sdcflows.workflows.base.html#sdcflows.workflows.base.init_fmap_preproc_wf">init_fmap_preproc_wf() (in module sdcflows.workflows.base)</a>
@@ -558,6 +567,8 @@
         <li><a href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_fmap_wf">init_fmap_wf() (in module sdcflows.workflows.fit.fieldmap)</a>
 </li>
         <li><a href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_magnitude_wf">init_magnitude_wf() (in module sdcflows.workflows.fit.fieldmap)</a>
+</li>
+        <li><a href="api/sdcflows.workflows.fit.medic.html#sdcflows.workflows.fit.medic.init_medic_wf">init_medic_wf() (in module sdcflows.workflows.fit.medic)</a>
 </li>
         <li><a href="api/sdcflows.workflows.fit.fieldmap.html#sdcflows.workflows.fit.fieldmap.init_phdiff_wf">init_phdiff_wf() (in module sdcflows.workflows.fit.fieldmap)</a>
 </li>
@@ -572,6 +583,8 @@
         <li><a href="api/sdcflows.workflows.apply.correction.html#sdcflows.workflows.apply.correction.init_unwarp_wf">init_unwarp_wf() (in module sdcflows.workflows.apply.correction)</a>
 </li>
         <li><a href="api/sdcflows.config.html#sdcflows.config.loggers.interface">interface (sdcflows.config.loggers attribute)</a>
+</li>
+        <li><a href="api/sdcflows.fieldmaps.html#sdcflows.fieldmaps.FieldmapEstimation.is_dynamic">is_dynamic (sdcflows.fieldmaps.FieldmapEstimation property)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -657,6 +670,8 @@
 </li>
           <li><a href="api/sdcflows.interfaces.utils.html#module-sdcflows.interfaces.utils">sdcflows.interfaces.utils</a>
 </li>
+          <li><a href="api/sdcflows.interfaces.warpkit.html#module-sdcflows.interfaces.warpkit">sdcflows.interfaces.warpkit</a>
+</li>
           <li><a href="api/sdcflows.transform.html#module-sdcflows.transform">sdcflows.transform</a>
 </li>
           <li><a href="api/sdcflows.utils.html#module-sdcflows.utils">sdcflows.utils</a>
@@ -687,6 +702,8 @@
 </li>
           <li><a href="api/sdcflows.workflows.apply.correction.html#module-sdcflows.workflows.apply.correction">sdcflows.workflows.apply.correction</a>
 </li>
+          <li><a href="api/sdcflows.workflows.apply.dynamic.html#module-sdcflows.workflows.apply.dynamic">sdcflows.workflows.apply.dynamic</a>
+</li>
           <li><a href="api/sdcflows.workflows.apply.registration.html#module-sdcflows.workflows.apply.registration">sdcflows.workflows.apply.registration</a>
 </li>
           <li><a href="api/sdcflows.workflows.base.html#module-sdcflows.workflows.base">sdcflows.workflows.base</a>
@@ -696,6 +713,8 @@
           <li><a href="api/sdcflows.workflows.fit.base.html#module-sdcflows.workflows.fit.base">sdcflows.workflows.fit.base</a>
 </li>
           <li><a href="api/sdcflows.workflows.fit.fieldmap.html#module-sdcflows.workflows.fit.fieldmap">sdcflows.workflows.fit.fieldmap</a>
+</li>
+          <li><a href="api/sdcflows.workflows.fit.medic.html#module-sdcflows.workflows.fit.medic">sdcflows.workflows.fit.medic</a>
 </li>
           <li><a href="api/sdcflows.workflows.fit.pepolar.html#module-sdcflows.workflows.fit.pepolar">sdcflows.workflows.fit.pepolar</a>
 </li>
@@ -718,6 +737,8 @@
 </li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api/sdcflows.config.html#sdcflows.config.workflow.no_medic">no_medic (sdcflows.config.workflow attribute)</a>
+</li>
         <li><a href="api/sdcflows.config.html#sdcflows.config.execution.notrack">notrack (sdcflows.config.execution attribute)</a>
 </li>
         <li><a href="api/sdcflows.config.html#sdcflows.config.nipype.nprocs">nprocs (sdcflows.config.nipype attribute)</a>
@@ -911,6 +932,13 @@
 </li>
         </ul></li>
         <li>
+    sdcflows.interfaces.warpkit
+
+        <ul>
+          <li><a href="api/sdcflows.interfaces.warpkit.html#module-sdcflows.interfaces.warpkit">module</a>
+</li>
+        </ul></li>
+        <li>
     sdcflows.transform
 
         <ul>
@@ -1018,6 +1046,13 @@
 </li>
         </ul></li>
         <li>
+    sdcflows.workflows.apply.dynamic
+
+        <ul>
+          <li><a href="api/sdcflows.workflows.apply.dynamic.html#module-sdcflows.workflows.apply.dynamic">module</a>
+</li>
+        </ul></li>
+        <li>
     sdcflows.workflows.apply.registration
 
         <ul>
@@ -1050,6 +1085,13 @@
 
         <ul>
           <li><a href="api/sdcflows.workflows.fit.fieldmap.html#module-sdcflows.workflows.fit.fieldmap">module</a>
+</li>
+        </ul></li>
+        <li>
+    sdcflows.workflows.fit.medic
+
+        <ul>
+          <li><a href="api/sdcflows.workflows.fit.medic.html#module-sdcflows.workflows.fit.medic">module</a>
 </li>
         </ul></li>
         <li>
@@ -1143,6 +1185,8 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/sdcflows.transform.html#sdcflows.transform.unwarp_parallel">unwarp_parallel() (in module sdcflows.transform)</a>
 </li>
+        <li><a href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.UnwrapPhase">UnwrapPhase (class in sdcflows.interfaces.warpkit)</a>
+</li>
         <li><a href="api/sdcflows.config.html#sdcflows.config.loggers.utils">utils (sdcflows.config.loggers attribute)</a>
 </li>
     </ul></td>
@@ -1163,6 +1207,8 @@
   <h2>W</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api/sdcflows.interfaces.warpkit.html#sdcflows.interfaces.warpkit.WarpkitBaseInterface">WarpkitBaseInterface (class in sdcflows.interfaces.warpkit)</a>
+</li>
         <li><a href="api/sdcflows.config.html#sdcflows.config.execution.work_dir">work_dir (sdcflows.config.execution attribute)</a>
 </li>
         <li><a href="api/sdcflows.transform.html#sdcflows.transform.worker">worker() (in module sdcflows.transform)</a>

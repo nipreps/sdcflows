@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.workflows.base - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -225,6 +225,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -245,12 +246,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -381,7 +384,10 @@
 <span class="sd">        The preprocessed fieldmap coefficients.</span>
 
 <span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">nipype.interfaces.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">isdefined</span>
+
     <span class="kn">from</span><span class="w"> </span><span class="nn">sdcflows.fieldmaps</span><span class="w"> </span><span class="kn">import</span> <span class="n">EstimatorType</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sdcflows.workflows.fit.medic</span><span class="w"> </span><span class="kn">import</span> <span class="n">INPUT_FIELDS</span> <span class="k">as</span> <span class="n">_medic_fields</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">sdcflows.workflows.fit.pepolar</span><span class="w"> </span><span class="kn">import</span> <span class="n">INPUT_FIELDS</span> <span class="k">as</span> <span class="n">_pepolar_fields</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">sdcflows.workflows.fit.syn</span><span class="w"> </span><span class="kn">import</span> <span class="n">INPUT_FIELDS</span> <span class="k">as</span> <span class="n">_syn_fields</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">sdcflows.workflows.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">init_fmap_derivatives_wf</span><span class="p">,</span> <span class="n">init_fmap_reports_wf</span>
@@ -389,11 +395,19 @@
     <span class="n">INPUT_FIELDS</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">EstimatorType</span><span class="o">.</span><span class="n">ANAT</span><span class="p">:</span> <span class="n">_syn_fields</span><span class="p">,</span>
         <span class="n">EstimatorType</span><span class="o">.</span><span class="n">PEPOLAR</span><span class="p">:</span> <span class="n">_pepolar_fields</span><span class="p">,</span>
+        <span class="n">EstimatorType</span><span class="o">.</span><span class="n">MEDIC</span><span class="p">:</span> <span class="n">_medic_fields</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="n">workflow</span> <span class="o">=</span> <span class="n">Workflow</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
 
-    <span class="n">out_fields</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'fmap'</span><span class="p">,</span> <span class="s1">'fmap_coeff'</span><span class="p">,</span> <span class="s1">'fmap_ref'</span><span class="p">,</span> <span class="s1">'fmap_mask'</span><span class="p">,</span> <span class="s1">'fmap_id'</span><span class="p">,</span> <span class="s1">'method'</span><span class="p">)</span>
+    <span class="n">out_fields</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s1">'fmap'</span><span class="p">,</span>
+        <span class="s1">'fmap_coeff'</span><span class="p">,</span>
+        <span class="s1">'fmap_ref'</span><span class="p">,</span>
+        <span class="s1">'fmap_mask'</span><span class="p">,</span>
+        <span class="s1">'fmap_id'</span><span class="p">,</span>
+        <span class="s1">'method'</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">out_merge</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="p">:</span> <span class="n">pe</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="n">niu</span><span class="o">.</span><span class="n">Merge</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">estimators</span><span class="p">)),</span> <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s1">'out_merge_</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">out_fields</span><span class="p">}</span>
     <span class="c1"># Fieldmaps and coefficient files can come in pairs, ensure they are not flattened</span>
     <span class="n">out_merge</span><span class="p">[</span><span class="s1">'fmap'</span><span class="p">]</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">no_flatten</span> <span class="o">=</span> <span class="kc">True</span>
@@ -434,9 +448,12 @@
         <span class="p">)</span>
         <span class="n">out_map</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">fmap_id</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">bids_id</span>
 
+        <span class="c1"># Dynamic estimators (currently MEDIC) emit a 4D fieldmap directly on</span>
+        <span class="c1"># the EPI grid; no B-spline coefficient representation is produced.</span>
+        <span class="n">is_dynamic</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">is_dynamic</span>
         <span class="n">fmap_derivatives_wf</span> <span class="o">=</span> <span class="n">init_fmap_derivatives_wf</span><span class="p">(</span>
             <span class="n">output_dir</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span><span class="p">),</span>
-            <span class="n">write_coeff</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">write_coeff</span><span class="o">=</span><span class="ow">not</span> <span class="n">is_dynamic</span><span class="p">,</span>
             <span class="n">write_mask</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">bids_fmap_id</span><span class="o">=</span><span class="n">estimator</span><span class="o">.</span><span class="n">bids_id</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s1">'fmap_derivatives_wf_</span><span class="si">{</span><span class="n">estimator</span><span class="o">.</span><span class="n">sanitized_id</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
@@ -458,17 +475,36 @@
                 <span class="n">niu</span><span class="o">.</span><span class="n">IdentityInterface</span><span class="p">(</span><span class="n">fields</span><span class="o">=</span><span class="n">fields</span><span class="p">),</span>
                 <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s1">'in_</span><span class="si">{</span><span class="n">estimator</span><span class="o">.</span><span class="n">sanitized_id</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
             <span class="p">)</span>
+            <span class="c1"># Dynamic estimators consume their raw sources directly; seed the</span>
+            <span class="c1"># node with them (callers may override).</span>
+            <span class="k">if</span> <span class="n">is_dynamic</span><span class="p">:</span>
+                <span class="n">est_inputs</span> <span class="o">=</span> <span class="n">est_wf</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">inputnode</span>
+                <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">isdefined</span><span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">est_inputs</span><span class="p">,</span> <span class="n">f</span><span class="p">)):</span>
+                        <span class="nb">setattr</span><span class="p">(</span><span class="n">inputnode</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
             <span class="n">workflow</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span>
                 <span class="p">(</span><span class="n">inputnode</span><span class="p">,</span> <span class="n">est_wf</span><span class="p">,</span> <span class="p">[(</span><span class="n">f</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"inputnode.</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">])</span>
             <span class="p">])</span>  <span class="c1"># fmt:skip</span>
 
+        <span class="n">deriv_conns</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="s1">'outputnode.fmap'</span><span class="p">,</span> <span class="s1">'inputnode.fieldmap'</span><span class="p">),</span>
+            <span class="p">(</span><span class="s1">'outputnode.fmap_ref'</span><span class="p">,</span> <span class="s1">'inputnode.fmap_ref'</span><span class="p">),</span>
+            <span class="p">(</span><span class="s1">'outputnode.fmap_mask'</span><span class="p">,</span> <span class="s1">'inputnode.fmap_mask'</span><span class="p">),</span>
+        <span class="p">]</span>
+        <span class="n">out_map_conns</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="s1">'outputnode.fieldmap'</span><span class="p">,</span> <span class="s1">'fmap'</span><span class="p">),</span>
+            <span class="p">(</span><span class="s1">'outputnode.fmap_ref'</span><span class="p">,</span> <span class="s1">'fmap_ref'</span><span class="p">),</span>
+            <span class="p">(</span><span class="s1">'outputnode.fmap_mask'</span><span class="p">,</span> <span class="s1">'fmap_mask'</span><span class="p">),</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_dynamic</span><span class="p">:</span>
+            <span class="n">deriv_conns</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s1">'outputnode.fmap_coeff'</span><span class="p">,</span> <span class="s1">'inputnode.fmap_coeff'</span><span class="p">))</span>
+            <span class="n">out_map_conns</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s1">'outputnode.fmap_coeff'</span><span class="p">,</span> <span class="s1">'fmap_coeff'</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Keep the merge node aligned across estimators that don't emit coeffs.</span>
+            <span class="n">out_map</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">fmap_coeff</span> <span class="o">=</span> <span class="kc">None</span>
+
         <span class="n">workflow</span><span class="o">.</span><span class="n">connect</span><span class="p">([</span>
-            <span class="p">(</span><span class="n">est_wf</span><span class="p">,</span> <span class="n">fmap_derivatives_wf</span><span class="p">,</span> <span class="p">[</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap"</span><span class="p">,</span> <span class="s2">"inputnode.fieldmap"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_ref"</span><span class="p">,</span> <span class="s2">"inputnode.fmap_ref"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_coeff"</span><span class="p">,</span> <span class="s2">"inputnode.fmap_coeff"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_mask"</span><span class="p">,</span> <span class="s2">"inputnode.fmap_mask"</span><span class="p">),</span>
-            <span class="p">]),</span>
+            <span class="p">(</span><span class="n">est_wf</span><span class="p">,</span> <span class="n">fmap_derivatives_wf</span><span class="p">,</span> <span class="n">deriv_conns</span><span class="p">),</span>
             <span class="p">(</span><span class="n">est_wf</span><span class="p">,</span> <span class="n">fmap_reports_wf</span><span class="p">,</span> <span class="p">[</span>
                 <span class="p">(</span><span class="s2">"outputnode.fmap"</span><span class="p">,</span> <span class="s2">"inputnode.fieldmap"</span><span class="p">),</span>
                 <span class="p">(</span><span class="s2">"outputnode.fmap_ref"</span><span class="p">,</span> <span class="s2">"inputnode.fmap_ref"</span><span class="p">),</span>
@@ -477,12 +513,7 @@
             <span class="p">(</span><span class="n">est_wf</span><span class="p">,</span> <span class="n">out_map</span><span class="p">,</span> <span class="p">[</span>
                 <span class="p">(</span><span class="s2">"outputnode.method"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">)</span>
             <span class="p">]),</span>
-            <span class="p">(</span><span class="n">fmap_derivatives_wf</span><span class="p">,</span> <span class="n">out_map</span><span class="p">,</span> <span class="p">[</span>
-                <span class="p">(</span><span class="s2">"outputnode.fieldmap"</span><span class="p">,</span> <span class="s2">"fmap"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_ref"</span><span class="p">,</span> <span class="s2">"fmap_ref"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_coeff"</span><span class="p">,</span> <span class="s2">"fmap_coeff"</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"outputnode.fmap_mask"</span><span class="p">,</span> <span class="s2">"fmap_mask"</span><span class="p">),</span>
-            <span class="p">]),</span>
+            <span class="p">(</span><span class="n">fmap_derivatives_wf</span><span class="p">,</span> <span class="n">out_map</span><span class="p">,</span> <span class="n">out_map_conns</span><span class="p">),</span>
         <span class="p">])</span>  <span class="c1"># fmt:skip</span>
 
         <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">mergenode</span> <span class="ow">in</span> <span class="n">out_merge</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>

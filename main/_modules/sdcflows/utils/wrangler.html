@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>sdcflows.utils.wrangler - sdcflows 0+unknown documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -225,6 +225,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.fmap.html">sdcflows.interfaces.fmap module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.reportlets.html">sdcflows.interfaces.reportlets module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.utils.html">sdcflows.interfaces.utils module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/sdcflows.interfaces.warpkit.html">sdcflows.interfaces.warpkit module</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sdcflows.transform.html">sdcflows.transform module</a></li>
@@ -245,12 +246,14 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.html">sdcflows.workflows package</a><input aria-label="Toggle navigation of sdcflows.workflows package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.html">sdcflows.workflows.apply package</a><input aria-label="Toggle navigation of sdcflows.workflows.apply package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.correction.html">sdcflows.workflows.apply.correction module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.dynamic.html">sdcflows.workflows.apply.dynamic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.apply.registration.html">sdcflows.workflows.apply.registration module</a></li>
 </ul>
 </li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.html">sdcflows.workflows.fit package</a><input aria-label="Toggle navigation of sdcflows.workflows.fit package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.base.html">sdcflows.workflows.fit.base module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.fieldmap.html">sdcflows.workflows.fit.fieldmap module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.medic.html">sdcflows.workflows.fit.medic module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.pepolar.html">sdcflows.workflows.fit.pepolar module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/sdcflows.workflows.fit.syn.html">sdcflows.workflows.fit.syn module</a></li>
 </ul>
@@ -374,6 +377,7 @@
     <span class="n">sessions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">fmapless</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">set</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">force_fmapless</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">no_medic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bids_filters</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">anat_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'T1w'</span><span class="p">,</span>
@@ -403,6 +407,8 @@
 <span class="sd">    force_fmapless : :obj:`bool`</span>
 <span class="sd">        When some other fieldmap estimation methods have been found, fieldmap-less</span>
 <span class="sd">        estimation will be skipped except if ``force_fmapless`` is ``True``.</span>
+<span class="sd">    no_medic : :obj:`bool`</span>
+<span class="sd">        Disable MEDIC discovery.</span>
 <span class="sd">    logger</span>
 <span class="sd">        The logger used to relay messages. If not provided, one will be created.</span>
 <span class="sd">    bids_filters</span>
@@ -420,6 +426,10 @@
 <span class="sd">        The list of :py:class:`~sdcflows.fieldmaps.FieldmapEstimation` objects that have</span>
 <span class="sd">        successfully been built (meaning, all necessary inputs and corresponding metadata</span>
 <span class="sd">        are present in the given layout.)</span>
+
+<span class="sd">        The list is returned in a deterministic order: dynamic (MEDIC)</span>
+<span class="sd">        estimators first, then the remaining estimators ordered by</span>
+<span class="sd">        ``bids_id``, with fieldmap-less (ANAT) estimators last.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -628,7 +638,6 @@
     <span class="n">base_entities</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s1">'subject'</span><span class="p">:</span> <span class="n">subject</span><span class="p">,</span>
         <span class="s1">'extension'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'.nii'</span><span class="p">,</span> <span class="s1">'.nii.gz'</span><span class="p">],</span>
-        <span class="s1">'part'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'mag'</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
         <span class="s1">'scope'</span><span class="p">:</span> <span class="s1">'raw'</span><span class="p">,</span>  <span class="c1"># Ensure derivatives are not captured</span>
     <span class="p">}</span>
     <span class="n">no_filter_entities</span> <span class="o">=</span> <span class="n">base_entities</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -673,6 +682,12 @@
                 <span class="n">B0FieldIdentifier</span><span class="o">=</span><span class="sa">f</span><span class="s1">'"</span><span class="si">{</span><span class="n">b0_id</span><span class="si">}</span><span class="s1">"'</span><span class="p">,</span>  <span class="c1"># Double quotes to match JSON, not Python repr</span>
                 <span class="n">regex_search</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="p">)</span>
+
+            <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">fmap</span><span class="o">.</span><span class="n">entities</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'part'</span><span class="p">)</span> <span class="k">for</span> <span class="n">fmap</span> <span class="ow">in</span> <span class="n">bare_ids</span> <span class="o">+</span> <span class="n">listed_ids</span><span class="p">}</span>
+            <span class="k">if</span> <span class="n">no_medic</span> <span class="ow">and</span> <span class="p">{</span><span class="s1">'mag'</span><span class="p">,</span> <span class="s1">'phase'</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="n">parts</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Skipping B0FieldIdentifier </span><span class="si">%s</span><span class="s1"> (MEDIC; no_medic set)'</span><span class="p">,</span> <span class="n">b0_id</span><span class="p">)</span>
+                <span class="k">continue</span>
+
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">e</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">FieldmapEstimation</span><span class="p">(</span>
                     <span class="p">[</span>
@@ -749,14 +764,18 @@
                         <span class="n">_log_debug_estimation</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">layout</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
                         <span class="n">estimators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
-        <span class="c1"># At this point, only single-PE _epi files WITH ``IntendedFor`` can</span>
-        <span class="c1"># be automatically processed.</span>
+        <span class="c1"># At this point, only single-PE _epi/_bold files WITH ``IntendedFor``</span>
+        <span class="c1"># can be automatically processed.</span>
         <span class="n">has_intended</span> <span class="o">=</span> <span class="p">()</span>
         <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
             <span class="n">has_intended</span> <span class="o">=</span> <span class="n">layout</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
                 <span class="o">**</span><span class="p">{</span>
                     <span class="o">**</span><span class="n">base_entities</span><span class="p">,</span>
-                    <span class="o">**</span><span class="p">{</span><span class="s1">'suffix'</span><span class="p">:</span> <span class="s1">'epi'</span><span class="p">,</span> <span class="s1">'IntendedFor'</span><span class="p">:</span> <span class="n">Query</span><span class="o">.</span><span class="n">REQUIRED</span><span class="p">,</span> <span class="s1">'session'</span><span class="p">:</span> <span class="n">sessions</span><span class="p">},</span>
+                    <span class="o">**</span><span class="p">{</span>
+                        <span class="s1">'suffix'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'epi'</span><span class="p">,</span> <span class="s1">'bold'</span><span class="p">],</span>
+                        <span class="s1">'IntendedFor'</span><span class="p">:</span> <span class="n">Query</span><span class="o">.</span><span class="n">REQUIRED</span><span class="p">,</span>
+                        <span class="s1">'session'</span><span class="p">:</span> <span class="n">sessions</span><span class="p">,</span>
+                    <span class="p">},</span>
                 <span class="p">}</span>
             <span class="p">)</span>
 
@@ -815,6 +834,65 @@
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">_log_debug_estimation</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">layout</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
                     <span class="n">estimators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+    <span class="c1"># MEDIC: multi-echo BOLD with mag+phase parts — legacy ``IntendedFor`` path.</span>
+    <span class="c1">#</span>
+    <span class="c1"># Best-effort and not recommended.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">no_medic</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">b0_ids</span><span class="p">:</span>
+        <span class="n">medic_seed_query</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="n">base_entities</span><span class="p">,</span>
+            <span class="s1">'session'</span><span class="p">:</span> <span class="n">sessions</span><span class="p">,</span>
+            <span class="s1">'suffix'</span><span class="p">:</span> <span class="s1">'bold'</span><span class="p">,</span>
+            <span class="s1">'echo'</span><span class="p">:</span> <span class="n">Query</span><span class="o">.</span><span class="n">REQUIRED</span><span class="p">,</span>
+            <span class="s1">'IntendedFor'</span><span class="p">:</span> <span class="n">Query</span><span class="o">.</span><span class="n">REQUIRED</span><span class="p">,</span>
+        <span class="p">}</span>
+
+        <span class="c1"># Either part may carry ``IntendedFor``; duplicates are skipped below.</span>
+        <span class="n">medic_seeds</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'phase'</span><span class="p">,</span> <span class="s1">'mag'</span><span class="p">):</span>
+            <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+                <span class="n">medic_seeds</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">layout</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">medic_seed_query</span><span class="p">,</span> <span class="s1">'part'</span><span class="p">:</span> <span class="n">part</span><span class="p">}))</span>
+
+        <span class="k">for</span> <span class="n">bold_fmap</span> <span class="ow">in</span> <span class="n">medic_seeds</span><span class="p">:</span>
+            <span class="c1"># Collect every echo and part of this run.</span>
+            <span class="n">run_entities</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">bold_fmap</span><span class="o">.</span><span class="n">get_entities</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'part'</span><span class="p">,</span> <span class="s1">'echo'</span><span class="p">)</span>
+            <span class="p">}</span>
+            <span class="n">run_entities</span><span class="p">[</span><span class="s1">'part'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'phase'</span><span class="p">,</span> <span class="s1">'mag'</span><span class="p">]</span>
+            <span class="n">run_entities</span><span class="p">[</span><span class="s1">'echo'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Query</span><span class="o">.</span><span class="n">ANY</span>
+            <span class="n">run_entities</span><span class="p">[</span><span class="s1">'scope'</span><span class="p">]</span> <span class="o">=</span> <span class="n">base_entities</span><span class="p">[</span><span class="s1">'scope'</span><span class="p">]</span>
+            <span class="n">complex_imgs</span> <span class="o">=</span> <span class="n">layout</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">**</span><span class="n">run_entities</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">complex_imgs</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">already_claimed</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">est</span> <span class="ow">in</span> <span class="n">estimators</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">est</span><span class="o">.</span><span class="n">sources</span><span class="p">}</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">path</span><span class="p">)</span> <span class="ow">in</span> <span class="n">already_claimed</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">complex_imgs</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Skipping MEDIC fmap </span><span class="si">%s</span><span class="s1"> (already in use)'</span><span class="p">,</span> <span class="n">complex_imgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">relpath</span><span class="p">)</span>
+                <span class="k">continue</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">e</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">FieldmapEstimation</span><span class="p">(</span>
+                    <span class="p">[</span>
+                        <span class="n">fm</span><span class="o">.</span><span class="n">FieldmapFile</span><span class="p">(</span>
+                            <span class="n">img</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+                            <span class="n">metadata</span><span class="o">=</span><span class="n">_filter_metadata</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(),</span> <span class="n">subject</span><span class="p">),</span>
+                        <span class="p">)</span>
+                        <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="n">complex_imgs</span>
+                    <span class="p">]</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+                <span class="n">_log_debug_estimator_fail</span><span class="p">(</span>
+                    <span class="n">logger</span><span class="p">,</span> <span class="s1">'unnamed MEDIC'</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">complex_imgs</span><span class="p">),</span> <span class="n">layout</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">_log_debug_estimation</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">layout</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">'MEDIC fieldmap detected using non-standard IntendedFor: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">bids_id</span><span class="si">}</span><span class="s1">. '</span>
+                    <span class="s1">'Support is best-effort. Use B0FieldIdentifiers instead.'</span>
+                <span class="p">)</span>
+                <span class="n">estimators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+    <span class="n">estimators</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="ow">not</span> <span class="n">e</span><span class="o">.</span><span class="n">is_dynamic</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">bids_id</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">estimators</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_fmapless</span><span class="p">:</span>
         <span class="n">fmapless</span> <span class="o">=</span> <span class="kc">False</span>
