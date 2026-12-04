@@ -10,6 +10,7 @@ Before every release, unlisted contributors will be invited again to add their n
 | --- | --- | --- | --- | --- |
 | Adebimpe | Azeez | @a3sha2 | 0000-0001-9049-0135 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
 | Aleman | Yasser | @yasseraleman |  |  |
+| Andrew | Van | @vanandrew | 0000-0002-8787-0943 | Department of Biomedical Engineering, Washington University in St. Louis, MO, USA |
 | Blair | Ross W. | @rwblair | 0000-0003-3007-1056 | Department of Psychology, Stanford University, CA, USA |
 | Camacho | Milton | @miltoncamacho |  |  |
 | Cieslak | Matthew | @mattcieslak | 0000-0002-1931-4734 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
