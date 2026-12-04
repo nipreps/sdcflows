@@ -20,9 +20,9 @@
   ],
   "contributors": [
     {
-      "orcid": "0009-0003-7070-5217",
-      "affiliation": "Lausanne University Hospital and University of Lausanne, Lausanne, Switzerland",
-      "name": "Julien Marabotto",
+      "orcid": "0000-0002-8787-0943",
+      "affiliation": "Department of Biomedical Engineering, Washington University in St. Louis, MO, USA",
+      "name": "Van Andrew",
       "type": "Researcher"
     },
     {
@@ -32,15 +32,9 @@
       "type": "Researcher"
     },
     {
-      "orcid": "0000-0001-9813-3167",
-      "affiliation": "Perelman School of Medicine, University of Pennsylvania, PA, USA",
-      "name": "Taylor Salo",
-      "type": "Researcher"
-    },
-    {
-      "orcid": "0000-0003-4141-1343",
-      "affiliation": "Johns Hopkins Bloomberg School of Public Health",
-      "name": "Patrick Sadil",
+      "orcid": "0009-0003-7070-5217",
+      "affiliation": "Lausanne University Hospital and University of Lausanne, Lausanne, Switzerland",
+      "name": "Julien Marabotto",
       "type": "Researcher"
     },
     {
@@ -50,15 +44,22 @@
       "type": "Researcher"
     },
     {
+      "orcid": "0000-0003-4141-1343",
+      "affiliation": "Johns Hopkins Bloomberg School of Public Health",
+      "name": "Patrick Sadil",
+      "type": "Researcher"
+    },
+    {
+      "orcid": "0000-0001-9813-3167",
+      "affiliation": "Perelman School of Medicine, University of Pennsylvania, PA, USA",
+      "name": "Taylor Salo",
+      "type": "Researcher"
+    },
+    {
       "orcid": "0000-0003-3715-7012",
       "affiliation": "Department of Neuroimaging, King's College London",
       "name": "Eilidh MacNicol",
       "type": "Researcher"
-    },
-    {
-      "name": "Marcel Zwiers",
-      "type": "Researcher",
-      "affiliation": "Unknown affiliation"
     },
     {
       "name": "Yasser Aleman",
@@ -70,17 +71,6 @@
       "affiliation": "Speech & Hearing Bioscience & Technology Program, Harvard University",
       "name": "Steven Meisler",
       "type": "Researcher"
-    },
-    {
-      "orcid": "0000-0002-3239-6957",
-      "affiliation": "Charite Universitatsmedizin Berlin, Germany",
-      "name": "Lea Waller",
-      "type": "Researcher"
-    },
-    {
-      "name": "Milton Camacho",
-      "type": "Researcher",
-      "affiliation": "Unknown affiliation"
     },
     {
       "orcid": "0000-0002-9661-1396",
@@ -101,6 +91,17 @@
       "type": "Researcher"
     },
     {
+      "orcid": "0000-0002-3239-6957",
+      "affiliation": "Charite Universitatsmedizin Berlin, Germany",
+      "name": "Lea Waller",
+      "type": "Researcher"
+    },
+    {
+      "name": "Marcel Zwiers",
+      "type": "Researcher",
+      "affiliation": "Unknown affiliation"
+    },
+    {
       "orcid": "0000-0001-7644-7915",
       "affiliation": "Center for Lifespan Changes in Brain and Cognition, University of Oslo",
       "name": "Markus H. Sneve",
@@ -119,6 +120,11 @@
       "type": "Researcher"
     },
     {
+      "name": "Milton Camacho",
+      "type": "Researcher",
+      "affiliation": "Unknown affiliation"
+    },
+    {
       "orcid": "0000-0003-3007-1056",
       "affiliation": "Department of Psychology, Stanford University, CA, USA",
       "name": "Ross W. Blair",
@@ -134,12 +140,6 @@
       "orcid": "0000-0001-6755-0259",
       "affiliation": "Department of Psychology, Stanford University, CA, USA",
       "name": "Russell A. Poldrack",
-      "type": "Researcher"
-    },
-    {
-      "orcid": "0000-0002-8787-0943",
-      "affiliation": "Department of Biomedical Engineering, Washington University in St. Louis, MO, USA",
-      "name": "Andrew Van",
       "type": "Researcher"
     }
   ],
