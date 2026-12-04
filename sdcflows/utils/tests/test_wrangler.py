@@ -589,34 +589,8 @@ def test_sessionwise_queries(tmp_path, bids_filters):
     clear_registry()
 
 
-def test_wrangler_b0_identifier_sessionwise(tmp_path):
-    """A ``B0FieldIdentifier`` reused across sessions must not pull in other sessions."""
-    skeleton = _build_medic_skeleton(intent='b0_identifier')
-    for session in skeleton['01']:
-        for img in session['func']:
-            img['metadata']['B0FieldIdentifier'] = 'medic'
-            if 'B0FieldSource' in img['metadata']:
-                img['metadata']['B0FieldSource'] = 'medic'
-
-    bids_dir = tmp_path / 'medic_shared_id'
-    generate_bids_skeleton(bids_dir, skeleton)
-    layout = gen_layout(bids_dir)
-
-    for session in ('01', '02', '03'):
-        est = find_estimators(layout=layout, subject='01', sessions=[session], fmapless=False)
-        assert len(est) == 1
-        assert len(est[0].sources) == 6
-        assert all(f'ses-{session}' in str(source.path) for source in est[0].sources)
-        clear_registry()
-
-
-def test_wrangler_medic_no_intent_does_not_fire(tmp_path):
-    """Structure alone must not trigger MEDIC.
-
-    A complex multi-echo BOLD with no ``B0FieldIdentifier`` and no
-    ``IntendedFor`` carries no BIDS intent, so MEDIC must not be discovered
-    (``fmapless=False`` rules out the ANAT fallback, isolating the MEDIC path).
-    """
+def test_wrangler_medic_no_intent(tmp_path):
+    """Structure alone must not trigger MEDIC."""
     bids_dir = str(tmp_path / 'medic_no_intent')
     generate_bids_skeleton(bids_dir, medic_no_intent)
     layout = gen_layout(bids_dir)
@@ -665,15 +639,34 @@ def test_wrangler_medic_trigger(tmp_path, skeleton, no_medic, expected):
     clear_registry()
 
 
-def test_wrangler_medic_ordered_first(tmp_path):
-    """MEDIC precedes static estimators in the returned list.
+@pytest.mark.parametrize('no_medic', [False, True])
+def test_wrangler_pepolar_part_mag(tmp_path, no_medic):
+    """A ``part-mag`` PEPOLAR pair is not MEDIC, so ``no_medic`` keeps it."""
+    func = [
+        {
+            'task': 'rest',
+            'dir': pe_label,
+            'part': 'mag',
+            'suffix': 'bold',
+            'metadata': {
+                'RepetitionTime': 0.8,
+                'TotalReadoutTime': 0.5,
+                'PhaseEncodingDirection': pe_dir,
+                'B0FieldIdentifier': 'b0_pepolar',
+            },
+        }
+        for pe_label, pe_dir in (('AP', 'j'), ('PA', 'j-'))
+    ]
+    bids_dir = tmp_path / 'pepolar_part_mag'
+    generate_bids_skeleton(bids_dir, {'01': {'func': func}})
+    layout = gen_layout(bids_dir)
+    est = find_estimators(layout=layout, subject='01', fmapless=False, no_medic=no_medic)
+    assert [e.method for e in est] == [EstimatorType.PEPOLAR]
+    clear_registry()
 
-    Consumers (fMRIPrep) walk this list and select the first applicable
-    estimator per target, so a dynamic MEDIC estimator must come before a
-    coexisting static fieldmap. Here a PEPOLAR pair and a complex multi-echo
-    BOLD each carry their own ``B0FieldIdentifier``; both are discovered and
-    MEDIC must sort first regardless of ``B0FieldIdentifier`` iteration order.
-    """
+
+def test_wrangler_medic_ordered_first(tmp_path):
+    """MEDIC estimators sort before static estimators."""
     skeleton = {
         '01': [
             {

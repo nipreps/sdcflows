@@ -352,10 +352,7 @@ class FieldmapEstimation:
         # cleanest way to disambiguate.
         parts = {f.entities.get('part') for f in self.sources}
         medic_parts = parts & {'phase', 'mag'}
-        if suffix_set <= {'bold', 'epi', 'sbref'} and medic_parts:
-            # Any sources is ``part``-tagged: this is a MEDIC-shaped input.
-            # Reject incomplete sets explicitly rather than letting them slip
-            # through to the PEPOLAR branch and produce a confusing failure.
+        if suffix_set <= {'bold', 'epi', 'sbref'} and len(medic_parts) == 2:
             if parts != {'phase', 'mag'}:
                 raise ValueError(
                     'MEDIC requires every source to be tagged ``part-mag`` or '

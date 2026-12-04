@@ -356,11 +356,37 @@ def _make_medic_files(dest, source_path, specs):
 
 
 def test_FieldmapEstimation_MEDIC_requires_both_parts(tmp_path, dsA_dir):
-    """MEDIC sources tagged only ``part-phase`` must reject in the part guard."""
+    """MEDIC sources mixed with an untagged file raise."""
     src = dsA_dir / 'sub-01' / 'func' / 'sub-01_task-rest_bold.nii.gz'
-    files = _make_medic_files(tmp_path, src, [(1, 'phase'), (2, 'phase')])
+    files = _make_medic_files(tmp_path, src, [(1, 'mag'), (1, 'phase'), (2, 'mag'), (2, 'phase')])
+    untagged = tmp_path / 'sub-01_task-rest_echo-3_bold.nii.gz'
+    shutil.copy(str(src), str(untagged))
+    files.append(
+        fm.FieldmapFile(
+            str(untagged),
+            metadata={'PhaseEncodingDirection': 'j', 'TotalReadoutTime': 0.05, 'EchoTime': 0.03},
+        )
+    )
     with pytest.raises(ValueError, match='MEDIC requires every source'):
         fm.FieldmapEstimation(files)
+
+
+def test_FieldmapEstimation_PEPOLAR_part_mag(tmp_path, dsA_dir):
+    """Magnitude-only ``part-mag`` sources are PEPOLAR, not MEDIC."""
+    src = dsA_dir / 'sub-01' / 'func' / 'sub-01_task-rest_bold.nii.gz'
+    files = []
+    for name, pe_dir in (
+        ('sub-01_dir-AP_part-mag_bold.nii.gz', 'j'),
+        ('sub-01_dir-PA_part-mag_epi.nii.gz', 'j-'),
+    ):
+        shutil.copy(str(src), str(tmp_path / name))
+        files.append(
+            fm.FieldmapFile(
+                str(tmp_path / name),
+                metadata={'PhaseEncodingDirection': pe_dir, 'TotalReadoutTime': 0.05},
+            )
+        )
+    assert fm.FieldmapEstimation(files).method == fm.EstimatorType.PEPOLAR
 
 
 def test_FieldmapEstimation_MEDIC_single_echo(tmp_path, dsA_dir):
