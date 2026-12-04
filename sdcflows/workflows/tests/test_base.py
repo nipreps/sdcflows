@@ -27,6 +27,7 @@ from pathlib import Path
 import pytest
 
 from sdcflows import fieldmaps as fm
+from sdcflows.tests import requires_tools
 from sdcflows.utils.wrangler import find_estimators
 from sdcflows.workflows.base import init_fmap_preproc_wf
 
@@ -34,6 +35,7 @@ from sdcflows.workflows.base import init_fmap_preproc_wf
 @pytest.mark.veryslow
 @pytest.mark.slow
 @pytest.mark.parametrize('dataset,subject', [('ds000054', '100185'), ('HCP101006', '101006')])
+@requires_tools('3dvolreg', 'N4BiasFieldCorrection', 'prelude', 'topup')
 def test_fmap_wf(tmpdir, workdir, outdir, bids_layouts, dataset, subject):
     """Test the encompassing of the wrangler and the workflow creator."""
     if outdir is None:

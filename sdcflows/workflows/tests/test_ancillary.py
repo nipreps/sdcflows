@@ -27,11 +27,14 @@ from nipype.interfaces import utility as niu
 from nipype.pipeline import engine as pe
 from nireports.interfaces.reporting.masks import SimpleShowMaskRPT
 
+from sdcflows.tests import requires_tools
+
 from ..ancillary import init_brainextraction_wf
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize('folder', ['magnitude/ds000054', 'magnitude/ds000217'])
+@requires_tools('N4BiasFieldCorrection')
 def test_brainmasker(tmpdir, datadir, workdir, outdir, folder):
     """Exercise the brain masking tool."""
     tmpdir.chdir()

@@ -27,6 +27,8 @@ from pathlib import Path
 
 import pytest
 
+from sdcflows.tests import requires_tools
+
 from ..dynamic import init_dynamic_unwarp_wf
 
 
@@ -42,6 +44,7 @@ def test_dynamic_unwarp_construct():
 
 
 @pytest.mark.veryslow
+@requires_tools('N4BiasFieldCorrection')
 def test_dynamic_unwarp_run(
     tmpdir, datadir, workdir, medic_fixture, medic_test_volumes, truncate_to_volumes
 ):

@@ -29,6 +29,8 @@ import numpy as np
 import pytest
 from nipype.pipeline import engine as pe
 
+from sdcflows.tests import requires_tools
+
 from .... import data
 from ..syn import (
     _adjust_zooms,
@@ -42,6 +44,15 @@ from ..syn import (
 
 @pytest.mark.veryslow
 @pytest.mark.slow
+@requires_tools(
+    '3dvolreg',
+    'DenoiseImage',
+    'ImageMath',
+    'N4BiasFieldCorrection',
+    'antsApplyTransforms',
+    'antsRegistration',
+    'mri_robust_template',
+)
 def test_syn_wf(tmpdir, datadir, workdir, outdir, sloppy_mode):
     """Build and run an SDC-SyN workflow."""
     derivs_path = datadir / 'ds000054' / 'derivatives'

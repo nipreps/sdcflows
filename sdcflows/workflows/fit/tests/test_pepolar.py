@@ -29,6 +29,8 @@ import numpy as np
 import pytest
 from nipype.pipeline import engine as pe
 
+from sdcflows.tests import requires_tools
+
 from ..pepolar import _select_topup_config, init_topup_wf
 
 
@@ -69,6 +71,7 @@ def test_select_topup_config(tmp_path, shape, sloppy, expected):
 
 @pytest.mark.slow
 @pytest.mark.parametrize('ds', ('ds001771', 'HCP101006'))
+@requires_tools('3dvolreg', 'N4BiasFieldCorrection', 'topup')
 def test_topup_wf(tmpdir, bids_layouts, workdir, outdir, ds):
     """Test preparation workflow."""
     layout = bids_layouts[ds]
