@@ -232,7 +232,9 @@ example, give a phase-difference image and its companion magnitude images the
 same identifier in their JSON sidecars. Use a different identifier for a
 separate estimate within that participant, including one acquired at a later
 session. For an EPI acquisition that should use that estimate, set
-``B0FieldSource`` in its own JSON sidecar to the same value.
+``B0FieldSource`` in its own JSON sidecar to the same value. Both fields may
+also contain an array of identifiers when an image is associated with
+multiple estimators.
 
 Implicit specification with ``IntendedFor``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -252,7 +254,9 @@ as ``ses-01/func/sub-01_ses-01_task-rest_bold.nii.gz``.
 Troubleshooting fieldmap associations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 If a fieldmap is estimated but does not appear to be used for a particular run,
-check the link between that estimate and the target.
+check the link between that estimate and the target. If the estimate is
+missing entirely, enable debug logging to see why SDCFlows could not build
+it, and check the required metadata for the fieldmap type.
 
 * For ``B0FieldIdentifier`` and ``B0FieldSource``, check that the source
   images share the identifier and that the target references it exactly.
