@@ -26,7 +26,29 @@ import nibabel as nb
 import numpy as np
 import pytest
 
-from ..utils import ConvertWarp, Deoblique, Flatten, PadSlices, Reoblique
+from ..utils import ConvertWarp, Deoblique, Flatten, PadSlices, Reoblique, UniformGrid
+
+
+@pytest.mark.parametrize('different_shape,different_affine', [(False, False), (True, False), (False, True)])
+def test_UniformGrid(tmp_path, different_shape, different_affine):
+    """Matching images are reused and the others are resampled onto the reference."""
+    reference = tmp_path / 'reference.nii.gz'
+    source = tmp_path / 'source.nii.gz'
+    ref_shape = (4, 5, 6)
+    shape = (5, 5, 6) if different_shape else ref_shape
+    affine = np.eye(4)
+    if different_affine:
+        affine[0, 3] = 1
+    nb.Nifti1Image(np.ones(ref_shape, dtype=np.float32), np.eye(4)).to_filename(reference)
+    nb.Nifti1Image(np.full(shape, 3, dtype=np.float32), affine).to_filename(source)
+
+    result = UniformGrid(in_data=[str(source), str(reference)], reference=1).run(cwd=tmp_path).outputs
+    assert result.reference == result.out_data[1] == str(reference)
+    assert (result.out_data[0] == str(source)) == (not different_shape and not different_affine)
+    output = nb.load(result.out_data[0])
+    assert output.shape == ref_shape
+    np.testing.assert_allclose(output.affine, np.eye(4))
+    assert output.get_fdata()[2, 2, 2] == pytest.approx(3)
 
 
 def test_Flatten(tmpdir):
