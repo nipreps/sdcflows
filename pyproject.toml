@@ -249,7 +249,6 @@ addopts = [
   # Config pytest-cov
   "--cov=sdcflows",
   "--cov-report=xml",
-  "--cov-config=pyproject.toml",
 ]
 doctest_optionflags = "ALLOW_UNICODE NORMALIZE_WHITESPACE ELLIPSIS"
 env = "PYTHONHASHSEED=0"
@@ -271,7 +270,7 @@ omit = [
 
 [tool.coverage.report]
 # Regexes for lines to exclude from consideration
-exclude_lines = [
+exclude_also = [
     'raise NotImplementedError',
     'warnings\.warn',
 ]
