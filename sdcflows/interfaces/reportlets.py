@@ -24,7 +24,6 @@
 
 import nibabel as nb
 import numpy as np
-from nibabel.processing import resample_from_to
 from nilearn.image import load_img, threshold_img
 from nipype.interfaces.base import File, isdefined, traits
 from nipype.interfaces.mixins import reporting
@@ -88,8 +87,7 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
         # reference and mask; show the frame that matches the fieldmap snapshot.
         movnii = refnii = _pick_frame(movnii, frame)
         fmapnii = _pick_frame(fmapnii, frame)
-        if fmapnii.shape != refnii.shape or not np.allclose(fmapnii.affine, refnii.affine):
-            fmapnii = resample_from_to(fmapnii, refnii, order=1)
+        _check_reference_grid(fmapnii, refnii, 'Fieldmap')
 
         if isdefined(self.inputs.moving):
             movnii = rotate_affine(load_img(self.inputs.moving), rot=canonical_r)
@@ -100,8 +98,7 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
             contour_nii = _pick_frame(
                 rotate_affine(load_img(self.inputs.mask), rot=canonical_r), frame
             )
-            if contour_nii.shape != refnii.shape or not np.allclose(contour_nii.affine, refnii.affine):
-                contour_nii = resample_from_to(contour_nii, refnii, order=0)
+            _check_reference_grid(contour_nii, refnii, 'Mask')
             maskdata = contour_nii.get_fdata() > 0
         else:
             mask_nii = threshold_img(refnii, 1e-3)
@@ -154,6 +151,12 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
             ),
             out_file=self._out_report,
         )
+
+
+def _check_reference_grid(img, reference, label):
+    """Fail before combining image arrays that use different grids."""
+    if img.shape != reference.shape or not np.allclose(img.affine, reference.affine):
+        raise ValueError(f'{label} shape and affine must match the reference image grid.')
 
 
 def _pick_frame(img, frame):

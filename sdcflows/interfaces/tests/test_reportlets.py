@@ -24,10 +24,29 @@
 
 from pathlib import Path
 
+import nibabel as nb
+import numpy as np
 import pytest
 
 from ...utils.epimanip import epi_mask
 from ..reportlets import FieldmapReportlet
+
+
+@pytest.mark.parametrize(
+    'input_name,shape,offset',
+    [('fieldmap', (4, 3, 2), 0), ('fieldmap', (3, 4, 2), 1), ('mask', (3, 4, 2), 1)],
+)
+def test_FieldmapReportlet_mismatched_grids(tmp_path, input_name, shape, offset):
+    """Grid mismatches are diagnosed before the report applies its mask."""
+    affine = np.eye(4)
+    ref = tmp_path / 'ref.nii.gz'
+    nb.Nifti1Image(np.ones((3, 4, 2)), affine).to_filename(ref)
+    affine[0, 3] = offset
+    unmatched = tmp_path / 'unmatched.nii.gz'
+    nb.Nifti1Image(np.ones(shape), affine).to_filename(unmatched)
+    inputs = {'reference': str(ref), 'fieldmap': str(ref), input_name: str(unmatched)}
+    with pytest.raises(ValueError, match=rf'{input_name.title()} shape and affine'):
+        FieldmapReportlet(**inputs).run(cwd=tmp_path)
 
 
 @pytest.mark.parametrize('mask', [True, False])
