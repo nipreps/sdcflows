@@ -237,16 +237,14 @@ FSLOUTPUTTYPE = "NIFTI_GZ"
 exclude = "*"
 
 [tool.pytest.ini_options]
-minversion = "6"
+minversion = "9"
 testpaths = ["sdcflows"]
 log_cli_level = "INFO"
-xfail_strict = true
+strict = true
 norecursedirs = [".git"]
 addopts = [
   "-svx",
   "-ra",
-  "--strict-config",
-  "--strict-markers",
   "--doctest-modules",
   # Config pytest-cov
   "--cov=sdcflows",
@@ -256,7 +254,6 @@ addopts = [
 doctest_optionflags = "ALLOW_UNICODE NORMALIZE_WHITESPACE ELLIPSIS"
 env = "PYTHONHASHSEED=0"
 filterwarnings = ["ignore::DeprecationWarning"]
-junit_family = "xunit2"
 markers = [
   "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "veryslow: marks tests as very slow (>5min)",
