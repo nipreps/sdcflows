@@ -4,14 +4,14 @@ SDCFlows
   :target: https://pypi.python.org/pypi/sdcflows/
   :alt: Latest Version
 
-.. image:: https://codecov.io/gh/nipreps/sdcflows/branch/master/graph/badge.svg?token=V2CS5adHYk
+.. image:: https://codecov.io/gh/nipreps/sdcflows/branch/main/graph/badge.svg?token=V2CS5adHYk
   :target: https://codecov.io/gh/nipreps/sdcflows
 
 .. image:: https://circleci.com/gh/nipreps/sdcflows.svg?style=svg
     :target: https://circleci.com/gh/nipreps/sdcflows
 
-.. image:: https://github.com/nipreps/sdcflows/workflows/Deps%20&%20CI/badge.svg
-    :target: https://github.com/nipreps/sdcflows/actions
+.. image:: https://github.com/nipreps/sdcflows/actions/workflows/build-test-publish.yml/badge.svg
+    :target: https://github.com/nipreps/sdcflows/actions/workflows/build-test-publish.yml
 
 SDCFlows (*Susceptibility Distortion Correction workFlows*) is a Python library of
 *NiPype*-based workflows to preprocess *B0* mapping data, estimate the corresponding

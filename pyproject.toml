@@ -13,22 +13,22 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Image Recognition",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     "License :: OSI Approved :: Apache Software License",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "Apache-2.0"
 dependencies = [
     "acres >= 0.5.0",
     "attrs >= 24.1.0",
     "nibabel >= 5.3.0",
-    "nipype >= 1.9.0",
+    "nipype >= 1.9.1",
     "migas >= 0.4.0",
     "nireports >= 25.0.1",
     "niworkflows >= 1.14.2",
     "nitransforms >= 25.0.1",
-    "numpy >= 2.1",
+    "numpy >= 2.2",
     "pybids >= 0.21",
     "scikit-image >= 0.25",
     "scipy >= 1.15",
@@ -44,42 +44,31 @@ Home = "https://github.com/nipreps/sdcflows"
 NiPreps = "https://www.nipreps.org/"
 
 [project.optional-dependencies]
-doc = [
-    "attrs >= 20.1.0",
-    "furo",
-    "importlib_resources",
-    "ipykernel",
-    "ipython",
-    "nbsphinx",
-    "pandoc",
-    "pydot >= 1.2.3",
-    "pydotplus",
-    "sphinx >= 7.2.2",
-    "sphinx-argparse",
-    "sphinxcontrib-apidoc",
-]
-
 mem = [
     "psutil"
 ]
 
-dev = [
-    "pre-commit",
-    "ruff",
-]
-
-test = [
-    "coverage[toml] >=7",
-    "pytest >= 8.1",
-    "pytest-cov >= 2.11",
-    "pytest-env",
-    "pytest-xdist >= 3.3",
-]
-
 # Aliases
-docs = ["sdcflows[doc]"]
-tests = ["sdcflows[test]"]
-all = ["sdcflows[doc,test,mem,dev,test]"]
+all = ["sdcflows[mem]"]
+
+[dependency-groups]
+doc = [
+    "furo >= 2025.12.19",
+    "ipykernel >= 7.4",
+    "ipython >= 9.19.1",
+    "nbsphinx >= 0.9.8",
+    "packaging >= 26.4",
+    "sphinx >= 9.2",
+    "sphinx-argparse >= 0.6.1",
+    "sphinxcontrib-apidoc >= 0.6",
+]
+test = [
+    "coverage[toml] >= 7.18",
+    "pytest >= 9.2",
+    "pytest-cov >= 7.1",
+    "pytest-env >= 1.9",
+    "pytest-xdist >= 3.8",
+]
 
 [project.scripts]
 sdcflows = "sdcflows.cli.main:main"
@@ -111,8 +100,137 @@ raw-options = { version_scheme = "nipreps-calver" }
 version-file = "sdcflows/_version.py"
 
 #
+# Pixi environments
+#
+
+[tool.pixi.workspace]
+channels = ["https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public", "conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.activation.env]
+FSLDIR = "$CONDA_PREFIX"
+
+[tool.pixi.environments]
+default = ["production", "conda"]
+dev = ["test", "conda", "dev"]
+min = ["test", "conda", "min"]
+docs = ["doc"]
+
+[tool.pixi.pypi-dependencies]
+sdcflows = { path = ".", editable = true }
+[tool.pixi.feature.production.pypi-dependencies]
+sdcflows = { path = ".", editable = false, extras = ["mem"] }
+[tool.pixi.feature.production.dependencies]
+python = "3.14.*"  # warpkit has no cp315 wheels
+
+[tool.pixi.tasks]
+fetch-templates = "python tools/cache_templateflow.py"
+
+[tool.pixi.feature.test.tasks]
+test = { cmd = "pytest --durations=20 --durations-min=1.0 --cov-report term-missing -n auto", depends-on = ["fetch-templates"], env = { FSLOUTPUTTYPE = "NIFTI_GZ", FSLMULTIFILEQUIT = "TRUE" } }
+
+[tool.pixi.feature.dev.dependencies]
+python = "3.14.*"  # warpkit has no cp315 wheels
+
+[tool.pixi.feature.min]
+solve-strategy = "lowest-direct"
+[tool.pixi.feature.min.dependencies]
+python = "3.13.*"
+
+[tool.pixi.feature.doc.dependencies]
+python = "3.14.*"  # warpkit has no cp315 wheels
+graphviz = ">=11.0"
+pandoc = ">=3.14"
+[tool.pixi.feature.doc.tasks]
+docs = { cmd = "make -C docs html", depends-on = ["fetch-templates"] }
+
+[tool.pixi.feature.conda.dependencies]
+# ANTs < 2.6 segfaults with libitk 5.4.1/5.4.2:
+# https://github.com/conda-forge/ants-feedstock/issues/19
+ants = ">=2.6"
+fsl-fugue = ">=2201.5"
+fsl-topup = ">=2203.5"
+graphviz = ">=11.0"
+numpy = ">=2.2"
+scipy = ">=1.15"
+scikit-image = ">=0.25"
+# nitransforms' floor is 3.11; 3.13 is the first py313 build on ants' hdf5
+h5py = ">=3.13"
+matplotlib = ">=3.10"
+pandas = ">=2.3"
+scikit-learn = ">=1.6"
+# warpkit's floor is 1.7.0; 1.8.7 is the first py313 build
+indexed_gzip = ">=1.8.7"
+# FSL's fslpy pulls nibabel from conda; keep in sync with project.dependencies
+nibabel = ">=5.3.0"
+
+#
 # Developer tool configurations
 #
+
+[tool.tox]
+requires = ["tox>=4.42", "tox-uv"]
+env_list = [
+    "py313-pre-fast",
+    "py314-pre-fast",
+    "py315-pre-fast",
+    "py314-pre-slow",
+    "py314-pre-veryslow",
+]
+skip_missing_interpreters = true
+
+[tool.tox.env_run_base]
+description = "Pytest with coverage against pre-release dependencies"
+pip_pre = true
+dependency_groups = ["test"]
+pass_env = [
+    "TEMPLATEFLOW_HOME",
+    # Freesurfer variables searched for
+    "FREESURFER_HOME",
+    "SUBJECTS_DIR",
+    "FS_LICENSE",
+    # FSL
+    "FSLOUTPUTTYPE",
+    "FSLMULTIFILEQUIT",
+    # AFNI
+    "AFNI_HOME",
+    "AFNI_MODELPATH",
+    "AFNI_IMSAVE_WARNINGS",
+    "AFNI_TTATLAS_DATASET",
+    "AFNI_PLUGINPATH",
+    # CI variables
+    "TEST_DATA_HOME",
+    "TEST_OUTPUT_DIR",
+    "TEST_WORK_DIR",
+    "FMRIPREP_REGRESSION_SOURCE",
+    "CACHED_WORK_DIRECTORY",
+    # CircleCI-specific
+    "CIRCLE_NPROCS",
+    "SAVE_CIRCLE_ARTIFACTS",
+    # Pass user color preferences through
+    "PY_COLORS",
+    "FORCE_COLOR",
+    "NO_COLOR",
+    "CLICOLOR",
+    "CLICOLOR_FORCE",
+    "PYTHON_GIL",
+]
+commands_pre = [["python", "tools/cache_templateflow.py"]]
+commands = [[
+    "pytest",
+    "--durations=20",
+    "--durations-min=1.0",
+    "--cov-report=term-missing",
+    "-m",
+    { replace = "if", condition = "factor.fast", then = "not slow", else = { replace = "if", condition = "factor.slow", then = "slow and not veryslow", else = "veryslow" } },
+    { replace = "posargs", default = ["-n", "auto"], extend = true },
+]]
+
+[tool.tox.env_run_base.set_env]
+PIP_EXTRA_INDEX_URL = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple"
+UV_INDEX = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple"
+UV_INDEX_STRATEGY = "unsafe-best-match"
+FSLOUTPUTTYPE = "NIFTI_GZ"
 
 # Disable black, use ruff below
 [tool.black]
@@ -164,9 +282,12 @@ exclude_lines = [
 [tool.codespell]
 # nd - import scipy.ndimage as nd
 # mapp, reson -- Mapp. and Reson. abbreviations in citation
-ignore-words-list = 'nd,mapp,reson'
+# te - echo time
+# unser - Unser, an author name
+# als - orientation code
+ignore-words-list = 'nd,mapp,reson,te,unser,als'
 skip = """
-./.git,*.pdf,*.svg,*.min.js,*.ipynb,ORIGINAL_LICENSE,\
+./.git,pixi.lock,*.pdf,*.svg,*.min.js,*.ipynb,ORIGINAL_LICENSE,\
 ./docs/source/_static/example_anatreport.html"""
 
 [tool.check-wheel-contents]
@@ -178,7 +299,7 @@ ignore = [
 line-length = 99
 
 [tool.ruff.lint]
-extend-select = [
+select = [
   "F",
   "E",
   "C4",

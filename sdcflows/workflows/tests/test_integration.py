@@ -35,6 +35,7 @@ from nireports.interfaces.reporting.base import (
 
 from sdcflows import fieldmaps as sfm
 from sdcflows.interfaces.reportlets import FieldmapReportlet
+from sdcflows.tests import requires_tools
 from sdcflows.workflows.apply import correction as swac
 from sdcflows.workflows.apply import registration as swar
 
@@ -42,6 +43,7 @@ from sdcflows.workflows.apply import registration as swar
 @pytest.mark.slow
 @pytest.mark.parametrize('pe0', ['LR', 'PA'])
 @pytest.mark.parametrize('mode', ['pepolar', 'phasediff'])
+@requires_tools('3dvolreg', 'N4BiasFieldCorrection', 'antsRegistration', 'prelude', 'topup')
 def test_integration_wf(tmpdir, workdir, outdir, datadir, pe0, mode):
     """Build a ``FieldmapEstimation`` workflow and test estimation and correction."""
 

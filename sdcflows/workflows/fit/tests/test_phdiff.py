@@ -27,6 +27,8 @@ from pathlib import Path
 
 import pytest
 
+from sdcflows.tests import requires_tools
+
 from ..fieldmap import Workflow, init_fmap_wf
 
 
@@ -43,6 +45,7 @@ from ..fieldmap import Workflow, init_fmap_wf
         ('HCP101006/sub-101006/fmap/sub-101006_phasediff.nii.gz',),
     ],
 )
+@requires_tools('N4BiasFieldCorrection', 'prelude')
 def test_phdiff(tmpdir, datadir, workdir, outdir, fmap_file):
     """Test creation of the workflow."""
     tmpdir.chdir()

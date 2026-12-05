@@ -29,10 +29,12 @@ from nipype.interfaces import utility as niu
 from nipype.pipeline import engine as pe
 from nireports.interfaces.reporting.base import SimpleBeforeAfterRPT as SimpleBeforeAfter
 
+from sdcflows.tests import requires_tools
 from sdcflows.workflows.apply.correction import init_unwarp_wf
 
 
 @pytest.mark.parametrize('with_affine', [False, True])
+@requires_tools('N4BiasFieldCorrection')
 def test_unwarp_wf(tmpdir, datadir, workdir, outdir, with_affine):
     """Test the unwarping workflow."""
     tmpdir.chdir()

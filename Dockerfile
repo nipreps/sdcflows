@@ -26,14 +26,28 @@
 ARG BASE_IMAGE=ubuntu:jammy-20230308
 
 #
-# SDCFlows wheel
+# Build the pixi environment
 #
-FROM python:slim AS src
-RUN pip install build
+FROM --platform=linux/amd64 ghcr.io/prefix-dev/pixi:0.85.0 AS build
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends git
-COPY . /src
-RUN python -m build /src
+    apt-get install -y --no-install-recommends \
+                    ca-certificates \
+                    git && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+# Run post-link scripts during install, but use global to keep out of source tree
+RUN pixi config set --global run-post-link-scripts insecure
+
+# Install dependencies before the package itself to leverage caching
+RUN mkdir /app
+COPY pixi.lock pyproject.toml /app/
+WORKDIR /app
+RUN --mount=type=cache,target=/root/.cache/rattler pixi install -e default --frozen --skip sdcflows
+# Note that PATH gets hard-coded. Remove it and re-apply in final image
+RUN pixi shell-hook -e default --as-is | grep -v PATH > /shell-hook.sh
+
+# Finally, install the package (non-editable, with .git so hatch-vcs finds the version)
+COPY . /app
+RUN --mount=type=cache,target=/root/.cache/rattler pixi install -e default --frozen
 
 #
 # Download stages
@@ -79,23 +93,6 @@ FROM downloader as c3d
 RUN mkdir /opt/convert3d && \
     curl -fsSL --retry 5 https://sourceforge.net/projects/c3d/files/c3d/Experimental/c3d-1.4.0-Linux-gcc64.tar.gz/download \
     | tar -xz -C /opt/convert3d --strip-components 1
-
-# Micromamba
-FROM downloader as micromamba
-WORKDIR /
-# Bump the date to current to force update micromamba
-RUN echo "2023.11.09"
-RUN curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
-
-ENV MAMBA_ROOT_PREFIX="/opt/conda"
-COPY env.yml /tmp/env.yml
-RUN micromamba create -y -f /tmp/env.yml && \
-    micromamba clean -y -a
-
-ENV PATH="/opt/conda/envs/sdcflows/bin:$PATH"
-
-COPY requirements.txt /tmp/requirements.txt
-RUN /opt/conda/envs/sdcflows/bin/pip install --no-cache-dir -r /tmp/requirements.txt
 
 #
 # Main stage
@@ -169,12 +166,11 @@ ENV HOME="/home/sdcflows" \
     LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
 COPY .docker/files/nipype.cfg $HOME/.nipype/nipype.cfg
 
-COPY --from=micromamba /bin/micromamba /bin/micromamba
-COPY --from=micromamba /opt/conda/envs/sdcflows /opt/conda/envs/sdcflows
-
-ENV MAMBA_ROOT_PREFIX="/opt/conda"
-RUN micromamba shell init -s bash && \
-    echo "micromamba activate sdcflows" >> $HOME/.bashrc
+COPY --link --from=build /app/.pixi/envs/default /opt/conda/envs/sdcflows
+# Entry-point shebangs and the shell hook hard-code the build prefix
+RUN mkdir -p /app/.pixi/envs && ln -s /opt/conda/envs/sdcflows /app/.pixi/envs/default
+COPY --link --from=build /shell-hook.sh /shell-hook.sh
+RUN cat /shell-hook.sh >> $HOME/.bashrc
 ENV PATH="/opt/conda/envs/sdcflows/bin:$PATH" \
     CPATH="/opt/conda/envs/sdcflows/include:$CPATH" \
     LD_LIBRARY_PATH="/opt/conda/envs/sdcflows/lib:$LD_LIBRARY_PATH"
@@ -206,10 +202,6 @@ ENV SUBJECTS_DIR="$FREESURFER_HOME/subjects" \
 # will handle parallelization
 ENV MKL_NUM_THREADS=1 \
     OMP_NUM_THREADS=1
-
-# Installing SDCFlows
-COPY --from=src /src/dist/*.whl .
-RUN pip install --no-cache-dir $( ls *.whl )[all]
 
 RUN find $HOME -type d -exec chmod go=u {} + && \
     find $HOME -type f -exec chmod go=u {} +

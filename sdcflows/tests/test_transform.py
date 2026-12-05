@@ -35,6 +35,7 @@ from skimage.morphology import ball
 
 from sdcflows import transform as tf
 from sdcflows.interfaces.bspline import bspline_grid
+from sdcflows.tests import requires_tools
 
 
 def generate_oracle(
@@ -85,6 +86,7 @@ def generate_oracle(
 @pytest.mark.parametrize('pe_dir', ['j', 'j-', 'i', 'i-', 'k', 'k-'])
 @pytest.mark.parametrize('rotation', [(None, None, None), (0.2, None, None)])
 @pytest.mark.parametrize('flip', list(product(*[(False, True)] * 3)))
+@requires_tools('antsApplyTransforms')
 def test_displacements_field(tmpdir, testdata_dir, outdir, pe_dir, rotation, flip):
     """Check the generated displacements fields."""
     tmpdir.chdir()

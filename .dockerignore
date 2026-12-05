@@ -23,3 +23,6 @@ work
 out/**/*
 out/
 .DS_Store
+
+# pixi environments
+.pixi/
