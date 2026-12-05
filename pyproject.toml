@@ -312,9 +312,6 @@ ignore = [
   "C901",
 ]
 
-[tool.ruff.lint.flake8-quotes]
-inline-quotes = "single"
-
 [tool.ruff.lint.extend-per-file-ignores]
 "*/__init__.py" = ["F401"]
 "docs/conf.py" = ["E265"]
