@@ -22,9 +22,6 @@
 #
 """Test pepolar type of fieldmaps."""
 
-import os
-
-import pytest
 from nipype.interfaces import utility as niu
 from nipype.pipeline import engine as pe
 from nireports.interfaces.reporting.base import SimpleBeforeAfterRPT as SimpleBeforeAfter
@@ -35,7 +32,6 @@ from ...fit.fieldmap import init_magnitude_wf
 from ..registration import init_coeff2epi_wf
 
 
-@pytest.mark.skipif(os.getenv('TRAVIS') == 'true', reason='this is TravisCI')
 @requires_tools('N4BiasFieldCorrection', 'antsRegistration')
 def test_registration_wf(tmpdir, datadir, workdir, outdir):
     """Test fieldmap-to-target alignment workflow."""
