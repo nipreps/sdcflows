@@ -237,26 +237,22 @@ FSLOUTPUTTYPE = "NIFTI_GZ"
 exclude = "*"
 
 [tool.pytest.ini_options]
-minversion = "6"
+minversion = "9"
 testpaths = ["sdcflows"]
 log_cli_level = "INFO"
-xfail_strict = true
+strict = true
 norecursedirs = [".git"]
 addopts = [
   "-svx",
   "-ra",
-  "--strict-config",
-  "--strict-markers",
   "--doctest-modules",
   # Config pytest-cov
   "--cov=sdcflows",
   "--cov-report=xml",
-  "--cov-config=pyproject.toml",
 ]
 doctest_optionflags = "ALLOW_UNICODE NORMALIZE_WHITESPACE ELLIPSIS"
 env = "PYTHONHASHSEED=0"
 filterwarnings = ["ignore::DeprecationWarning"]
-junit_family = "xunit2"
 markers = [
   "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "veryslow: marks tests as very slow (>5min)",
@@ -274,7 +270,7 @@ omit = [
 
 [tool.coverage.report]
 # Regexes for lines to exclude from consideration
-exclude_lines = [
+exclude_also = [
     'raise NotImplementedError',
     'warnings\.warn',
 ]
@@ -286,9 +282,7 @@ exclude_lines = [
 # unser - Unser, an author name
 # als - orientation code
 ignore-words-list = 'nd,mapp,reson,te,unser,als'
-skip = """
-./.git,pixi.lock,*.pdf,*.svg,*.min.js,*.ipynb,ORIGINAL_LICENSE,\
-./docs/source/_static/example_anatreport.html"""
+skip = 'pixi.lock,*.pdf,*.svg,*.min.js,*.ipynb,ORIGINAL_LICENSE'
 
 [tool.check-wheel-contents]
 ignore = [
@@ -315,9 +309,6 @@ ignore = [
   "SIM108",
   "C901",
 ]
-
-[tool.ruff.lint.flake8-quotes]
-inline-quotes = "single"
 
 [tool.ruff.lint.extend-per-file-ignores]
 "*/__init__.py" = ["F401"]
