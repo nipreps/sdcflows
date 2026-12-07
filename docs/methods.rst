@@ -224,22 +224,52 @@ Explicit specification with ``B0FieldIdentifier``
 .. admonition:: BIDS Specification
 
     See the section `Expressing the MR protocol intent for fieldmaps - Using *B0FieldIdentifier* metadata
-    <https://bids-specification.readthedocs.io/en/latest/04-modality-specific-files/01-magnetic-resonance-imaging-data.html#using-b0fieldidentifier-metadata>`__.
+    <https://bids-specification.readthedocs.io/en/latest/modality-specific-files/magnetic-resonance-imaging-data.html#using-b0fieldidentifier-metadata>`__.
 
-If one or more ``B0FieldIdentifier``\ (s) are set within the input metadata (following BIDS' specifications),
-then corresponding estimators will be built from the available input data.
+SDCFlows groups source images for a participant by ``B0FieldIdentifier``.
+Assign the same identifier to every image needed for a single estimate. For
+example, give a phase-difference image and its companion magnitude images the
+same identifier in their JSON sidecars. Use a different identifier for a
+separate estimate within that participant, including one acquired at a later
+session. For an EPI acquisition that should use that estimate, set
+``B0FieldSource`` in its own JSON sidecar to the same value. Both fields may
+also contain an array of identifiers when an image is associated with
+multiple estimators.
 
 Implicit specification with ``IntendedFor``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .. admonition:: BIDS Specification
 
     See the section `Expressing the MR protocol intent for fieldmaps - Using *IntendedFor* metadata
-    <https://bids-specification.readthedocs.io/en/latest/04-modality-specific-files/01-magnetic-resonance-imaging-data.html#using-intendedfor-metadata>`__.
+    <https://bids-specification.readthedocs.io/en/latest/modality-specific-files/magnetic-resonance-imaging-data.html#using-intendedfor-metadata>`__.
 
-In the case no ``B0FieldIdentifier``\ (s) are defined, then *SDCFlows* will try to identify as many fieldmap
-estimators as possible within the dataset following a set of heuristics.
-Then, those estimators may be linked to target :abbr:`EPI (echo-planar imaging)` data by interpreting the
-``IntendedFor`` field if available.
+When explicit identifiers do not produce an estimator, SDCFlows tries to
+discover fieldmaps from the available images. The ``IntendedFor`` metadata on a
+fieldmap can link it to EPI targets. For files in the same dataset, specify
+paths as BIDS URIs, such as
+``bids::sub-01/ses-01/func/sub-01_ses-01_task-rest_bold.nii.gz``.
+SDCFlows also accepts legacy paths relative to the participant directory, such
+as ``ses-01/func/sub-01_ses-01_task-rest_bold.nii.gz``.
+
+Troubleshooting fieldmap associations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+If a fieldmap is estimated but does not appear to be used for a particular run,
+check the link between that estimate and the target. If the estimate is
+missing entirely, enable debug logging to see why SDCFlows could not build
+it, and check the required metadata for the fieldmap type.
+
+* For ``B0FieldIdentifier`` and ``B0FieldSource``, check that the source
+  images share the identifier and that the target references it exactly.
+  Search across sidecars that contribute metadata to those images, since an
+  inherited value can be overridden by a more specific sidecar. Remove
+  duplicate keys within a JSON file.
+* For ``IntendedFor``, check that each target resolves to an existing file.
+  Check the session, run, and file extension, including ``.nii`` versus
+  ``.nii.gz``. For a BIDS URI, include the participant directory after
+  ``bids::``. Omit it for a legacy participant-relative path.
+* If only some fieldmaps have explicit identifiers, check the whole set.
+  When explicit identifiers produce an estimator, SDCFlows skips heuristic
+  fieldmap discovery for that participant.
 
 Fieldmap-less by registration to a T1-weighted image
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
