@@ -46,9 +46,7 @@ def test_UniformGrid(tmp_path, different_shape, different_affine):
     nb.Nifti1Image(np.full(shape, 3, dtype=np.float32), affine).to_filename(source)
 
     result = (
-        UniformGrid(in_data=[str(source), str(reference)], reference=1)
-        .run(cwd=tmp_path)
-        .outputs
+        UniformGrid(in_data=[str(source), str(reference)], reference=1).run(cwd=tmp_path).outputs
     )
     assert result.reference == result.out_data[1] == str(reference)
     assert (result.out_data[0] == str(source)) == (not different_shape and not different_affine)
