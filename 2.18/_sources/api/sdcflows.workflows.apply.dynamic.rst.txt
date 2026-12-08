@@ -1,0 +1,6 @@
+sdcflows.workflows.apply.dynamic module
+=======================================
+
+.. automodule:: sdcflows.workflows.apply.dynamic
+   :members:
+   :show-inheritance:

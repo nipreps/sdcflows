@@ -1,0 +1,6 @@
+sdcflows.workflows.fit.medic module
+===================================
+
+.. automodule:: sdcflows.workflows.fit.medic
+   :members:
+   :show-inheritance:
