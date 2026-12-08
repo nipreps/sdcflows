@@ -1,3 +1,17 @@
+2.18.0 (December 08, 2026)
+==========================
+New feature release in the 2.18.x series.
+
+This release includes initial support for Multi-Echo DIstortion Correction
+(MEDIC, Van et al., 2026).
+
+* ENH: MEDIC distortion correction via warpkit (#541)
+* FIX: Apply filters only to fieldmaps (#563)
+* FIX: Allow sessionless anatomical references for fieldmap-less estimation in multi-session datasets (#562)
+* MNT: Refresh dev tool configurations (#574)
+* MNT: Manage environments with pixi, check for executable deps systematically (#573)
+
+
 2.17.1 (September 29, 2026)
 ===========================
 Patch release in the 2.17.x series.
