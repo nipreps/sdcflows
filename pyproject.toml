@@ -32,7 +32,7 @@ dependencies = [
     "pybids >= 0.21",
     "scikit-image >= 0.25",
     "scipy >= 1.15",
-    "templateflow >= 23.1",
+    "templateflow >= 26.0.0rc1",
     "toml >= 0.10",
     "warpkit >= 1.5.0",
 ]
