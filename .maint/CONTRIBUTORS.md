@@ -10,7 +10,6 @@ Before every release, unlisted contributors will be invited again to add their n
 | --- | --- | --- | --- | --- |
 | Adebimpe | Azeez | @a3sha2 | 0000-0001-9049-0135 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
 | Aleman | Yasser | @yasseraleman |  |  |
-| Andrew | Van | @vanandrew | 0000-0002-8787-0943 | Department of Biomedical Engineering, Washington University in St. Louis, MO, USA |
 | Blair | Ross W. | @rwblair | 0000-0003-3007-1056 | Department of Psychology, Stanford University, CA, USA |
 | Camacho | Milton | @miltoncamacho |  |  |
 | Cieslak | Matthew | @mattcieslak | 0000-0002-1931-4734 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
@@ -25,5 +24,6 @@ Before every release, unlisted contributors will be invited again to add their n
 | Salo | Taylor | @tsalo | 0000-0001-9813-3167 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
 | Sitek | Kevin R. | @sitek | 0000-0002-2172-5786 | Speech & Hearing Bioscience & Technology Program, Harvard University |
 | Sneve | Markus H. | @markushs | 0000-0001-7644-7915 | Center for Lifespan Changes in Brain and Cognition, University of Oslo |
+| Van | Andrew | @vanandrew | 0000-0002-8787-0943 | Department of Biomedical Engineering, Washington University in St. Louis, MO, USA |
 | Waller | Lea | @hippocampusgirl | 0000-0002-3239-6957 | Charite Universitatsmedizin Berlin, Germany |
 | Zwiers | Marcel | @marcelzwiers |  |  |
