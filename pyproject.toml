@@ -171,11 +171,9 @@ nibabel = ">=5.3.0"
 [tool.tox]
 requires = ["tox>=4.42", "tox-uv"]
 env_list = [
-    "py313-pre-fast",
-    "py314-pre-fast",
-    "py315-pre-fast",
-    "py314-pre-slow",
-    "py314-pre-veryslow",
+    "py313-pre",
+    "py314-pre",
+    "py315-pre",
 ]
 skip_missing_interpreters = true
 
@@ -221,8 +219,6 @@ commands = [[
     "--durations=20",
     "--durations-min=1.0",
     "--cov-report=term-missing",
-    "-m",
-    { replace = "if", condition = "factor.fast", then = "not slow", else = { replace = "if", condition = "factor.slow", then = "slow and not veryslow", else = "veryslow" } },
     { replace = "posargs", default = ["-n", "auto"], extend = true },
 ]]
 
