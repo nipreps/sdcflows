@@ -28,20 +28,15 @@ jobs:
   test:
     # Check each supported Python against pre-release dependencies
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
     env:
       TEST_DATA_HOME: /home/runner/sdcflows-tests
     strategy:
       fail-fast: false
       matrix:
         environment:
-          - py313-pre-fast
-          - py314-pre-fast
-          - py315-pre-fast
-          - py314-pre-slow
-          - py314-pre-veryslow
+          - py313-pre
+          - py314-pre
+          - py315-pre
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,17 +62,25 @@ jobs:
           fail-on-cache-miss: true
       - name: Install tox
         run: uv tool install --with=tox-uv tox
-      - name: Show tox config
-        run: tox c -e ${{ matrix.environment }}
       - name: Setup test suite
         run: tox run -vv --notest -e ${{ matrix.environment }}
+      - name: Show tox config
+        run: tox c -e ${{ matrix.environment }}
       - name: Run test suite
         id: pre
         run: tox run -v --skip-pkg-install --exit-and-dump-after 1200 -e ${{ matrix.environment }}
+
+  report:
+    needs: test
+    if: ${{ failure() }}
+    runs-on: ubuntu-slim
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Create issue
-        # Workflows triggered by schedule only notify the workflow creator
-        # So let's open an issue to make sure this is visible to all
-        if: ${{ failure() }}
         uses: JasonEtco/create-an-issue@1b14a70e4d8dc185e5cc76d3bec9eab20257b2c5 # v2.9.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -88,6 +91,3 @@ jobs:
           filename: .github/workflow_failure.md
           update_existing: true
           search_existing: open
-      - name: Return failure
-        if: ${{ failure() }}
-        run: exit 1
