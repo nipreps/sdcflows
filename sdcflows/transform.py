@@ -243,8 +243,8 @@ class B0FieldTransform:
     """B-Spline coefficients (one value per control point)."""
     mapped = attr.ib(default=None, init=False)
     """
-    A cache of the interpolated field in Hz (i.e., the fieldmap *mapped* on to the
-    target image we want to correct).
+    The field in Hz, sampled at the voxels of the last target passed to :meth:`fit`,
+    with that target's shape (first three axes), affine and voxel order.
     """
 
     def fit(
@@ -254,9 +254,9 @@ class B0FieldTransform:
         approx: bool = True,
     ) -> bool:
         r"""
-        Generate the interpolation matrix (and the VSM with it).
+        Evaluate the B-Spline field exactly at every voxel of the target.
 
-        Implements Eq. :math:`\eqref{eq:1}`, interpolating :math:`f(\mathbf{s})`
+        Implements Eq. :math:`\eqref{eq:1}`, evaluating :math:`f(\mathbf{s})`
         for all voxels in the target-image's extent.
 
         Parameters
@@ -271,23 +271,20 @@ class B0FieldTransform:
             be resampled in register with the `target_reference`).
             In other words, `xfm_data2fmap` is the result of calling a registration tool
             such as ANTs configured for a linear transform with at most 12 degrees of freedom
-            and called with the image carrying `target_affine` as reference and the fieldmap
+            and called with the target image as reference and the fieldmap
             reference as moving.
             The result of such a registration framework is an affine (our `xfm_data2fmap` here)
             that maps coordinates in reference (target) RAS onto the fieldmap RAS.
         approx : :obj:`bool`
-            If ``True``, do not reconstruct the B-Spline field directly on the target
-            (which will likely not be aligned with the fieldmap's grid), but rather use
-            the fieldmap's grid and then use just regular interpolation.
+            Has no effect; kept for backward compatibility. The field is always
+            evaluated exactly at the target's voxels.
 
         Returns
         -------
         updated : :obj:`bool`
-            ``True`` if the internal field representation was fit,
-            ``False`` if cache was valid and will be reused.
+            Always ``True``; kept for backward compatibility.
 
         """
-        # Calculate the physical coordinates of target grid
         if isinstance(target_reference, (str, bytes, Path)):
             target_reference = nb.load(target_reference)
         if xfm_data2fmap is None:
@@ -360,19 +357,18 @@ class B0FieldTransform:
             voxel's RAS (physical) coordinates in the image used as reference
             for realignment into the coordinates of each of the EPI series volume.
         xfm_data2fmap : :obj:`numpy.ndarray`
-            Transform that maps coordinates on the ``target_reference`` onto the
-            fieldmap reference (that is, the linear transform through which the fieldmap can
-            be resampled in register with the ``target_reference``).
+            Transform that maps coordinates on ``moving`` onto the fieldmap reference
+            (that is, the linear transform through which the fieldmap can be resampled
+            in register with ``moving``).
             In other words, ``xfm_data2fmap`` is the result of calling a registration tool
             such as ANTs configured for a linear transform with at most 12 degrees of freedom
-            and called with the image carrying ``target_affine`` as reference and the fieldmap
+            and called with the moving image as reference and the fieldmap
             reference as moving.
             The result of such a registration framework is an affine (our ``xfm_data2fmap`` here)
-            that maps coordinates in reference (target) RAS onto the fieldmap RAS.
+            that maps coordinates in moving RAS onto the fieldmap RAS.
         approx : :obj:`bool`
-            If ``True``, do not reconstruct the B-Spline field directly on the target
-            (which will likely not be aligned with the fieldmap's grid), but rather use
-            the fieldmap's grid and then use just regular interpolation.
+            Has no effect; kept for backward compatibility. The field is always
+            evaluated exactly at the target's voxels.
         order : :obj:`int`, optional
             The order of the spline interpolation, default is 3.
             The order has to be in the range 0-5.
@@ -418,7 +414,7 @@ class B0FieldTransform:
                 stacklevel=2,
             )
         else:
-            # Generate warp field (before ensuring positive cosines)
+            # Fit the field on the grid of ``moving``
             self.fit(moving, xfm_data2fmap=xfm_data2fmap, approx=approx)
 
         # Squeeze non-spatial dimensions
