@@ -150,3 +150,45 @@ def test_topup_coeffs_interpolation(tmpdir, testdata_dir):
     interpolated = nb.as_closest_canonical(nb.load(result.outputs.out_field)).get_fdata()
     reference = nb.as_closest_canonical(nb.load(testdata_dir / 'topup-field.nii.gz')).get_fdata()
     assert np.sqrt(np.mean((interpolated - reference) ** 2)) < 3
+
+
+def test_apply_coeffs_field_rotated_xfm(tmp_path, monkeypatch, bilinear_fieldmap):
+    """ApplyCoeffsField reconstructs the exact field through a rotated data2fmap_xfm (#583)."""
+    from nitransforms.linear import Affine
+
+    levels, field = bilinear_fieldmap
+    shape = (40, 44, 32)
+    affine = np.diag([2.5, 2.5, 2.5, 1])
+    affine[:3, 3] = -2.5 * (np.array(shape) - 1) / 2
+    target = nb.Nifti1Image(np.ones(shape, dtype='float32'), affine)
+
+    ax, az = np.deg2rad([2, 3])
+    rx = np.array([[1, 0, 0], [0, np.cos(ax), -np.sin(ax)], [0, np.sin(ax), np.cos(ax)]])
+    rz = np.array([[np.cos(az), -np.sin(az), 0], [np.sin(az), np.cos(az), 0], [0, 0, 1]])
+    xfm = np.eye(4)
+    xfm[:3, :3] = rx @ rz
+    xfm[:3, 3] = (6, -4, 3)
+
+    monkeypatch.chdir(tmp_path)
+    target.to_filename('target.nii.gz')
+    coeff_files = []
+    for i, level in enumerate(levels):
+        level.to_filename(f'coeff{i}.nii.gz')
+        coeff_files.append(str(tmp_path / f'coeff{i}.nii.gz'))
+    Affine(xfm).to_filename('data2fmap.txt', fmt='itk')
+
+    result = ApplyCoeffsField(
+        in_data=str(tmp_path / 'target.nii.gz'),
+        in_coeff=coeff_files,
+        data2fmap_xfm=[str(tmp_path / 'data2fmap.txt')],
+        pe_dir='j',
+        ro_time=0.05,
+    ).run()
+
+    out = nb.load(result.outputs.out_field)
+    assert out.shape == target.shape
+    assert np.allclose(out.affine, target.affine)
+
+    ijk = np.indices(shape).reshape(3, -1)
+    xyz = xfm[:3, :3] @ (affine[:3, :3] @ ijk + affine[:3, 3:]) + xfm[:3, 3:]
+    assert np.allclose(out.get_fdata().ravel(), field(xyz), atol=1e-3)

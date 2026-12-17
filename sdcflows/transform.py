@@ -59,13 +59,9 @@ import nibabel as nb
 import nitransforms as nt
 import numpy as np
 from bids.utils import listify
-from niworkflows.interfaces.nibabel import reorient_image
 from scipy import ndimage as ndi
 from scipy.interpolate import BSpline
-from scipy.sparse import hstack as sparse_hstack
 from scipy.sparse import kron, lil_array
-
-from sdcflows.utils.tools import ensure_positive_cosines
 
 
 def _sdc_unwarp(
@@ -214,7 +210,7 @@ async def unwarp_parallel(
 
     # Create a worker task for each chunk
     tasks = []
-    for volid, volume in enumerate(np.rollaxis(fulldataset, -1, 0)):
+    for volid, volume in enumerate(np.moveaxis(fulldataset, -1, 0)):
         xfm = None if xfms is None else xfms[volid]
 
         # IMPORTANT - the coordinates array must be copied every time anew per thread
@@ -247,8 +243,8 @@ class B0FieldTransform:
     """B-Spline coefficients (one value per control point)."""
     mapped = attr.ib(default=None, init=False)
     """
-    A cache of the interpolated field in Hz (i.e., the fieldmap *mapped* on to the
-    target image we want to correct).
+    The field in Hz, sampled at the voxels of the last target passed to :meth:`fit`,
+    with that target's shape (first three axes), affine and voxel order.
     """
 
     def fit(
@@ -258,9 +254,9 @@ class B0FieldTransform:
         approx: bool = True,
     ) -> bool:
         r"""
-        Generate the interpolation matrix (and the VSM with it).
+        Evaluate the B-Spline field exactly at every voxel of the target.
 
-        Implements Eq. :math:`\eqref{eq:1}`, interpolating :math:`f(\mathbf{s})`
+        Implements Eq. :math:`\eqref{eq:1}`, evaluating :math:`f(\mathbf{s})`
         for all voxels in the target-image's extent.
 
         Parameters
@@ -275,95 +271,50 @@ class B0FieldTransform:
             be resampled in register with the `target_reference`).
             In other words, `xfm_data2fmap` is the result of calling a registration tool
             such as ANTs configured for a linear transform with at most 12 degrees of freedom
-            and called with the image carrying `target_affine` as reference and the fieldmap
+            and called with the target image as reference and the fieldmap
             reference as moving.
             The result of such a registration framework is an affine (our `xfm_data2fmap` here)
             that maps coordinates in reference (target) RAS onto the fieldmap RAS.
         approx : :obj:`bool`
-            If ``True``, do not reconstruct the B-Spline field directly on the target
-            (which will likely not be aligned with the fieldmap's grid), but rather use
-            the fieldmap's grid and then use just regular interpolation.
+            Has no effect; kept for backward compatibility. The field is always
+            evaluated exactly at the target's voxels.
 
         Returns
         -------
         updated : :obj:`bool`
-            ``True`` if the internal field representation was fit,
-            ``False`` if cache was valid and will be reused.
+            Always ``True``; kept for backward compatibility.
 
         """
-        # Calculate the physical coordinates of target grid
         if isinstance(target_reference, (str, bytes, Path)):
             target_reference = nb.load(target_reference)
+        if xfm_data2fmap is None:
+            xfm_data2fmap = np.eye(4)
 
-        approx &= xfm_data2fmap is not None  # Approximate iff xfm_data2fmap is defined
-        xfm_data2fmap = xfm_data2fmap if xfm_data2fmap is not None else np.eye(4)
-        # Project the reference's grid onto the fieldmap's
-        projected_reference = target_reference.__class__(
-            target_reference.dataobj,
-            xfm_data2fmap @ target_reference.affine,
-            target_reference.header,
-        )
+        shape = target_reference.shape[:3]
+        ijk = np.indices(shape, dtype='float32')
 
-        # Make sure the data array has all cosines positive (i.e., no axes are flipped)
-        projected_reference, _ = ensure_positive_cosines(projected_reference)
-
-        # Approximate only if the coordinate systems are not aligned
-        coeffs = listify(self.coeffs)
-        approx &= not np.allclose(
-            np.linalg.norm(
-                np.cross(
-                    coeffs[-1].affine[:-1, :-1].T,
-                    target_reference.affine[:-1, :-1].T,
-                ),
-                axis=1,
-            ),
-            0,
-            atol=1e-3,
-        )
-
-        if approx:
-            from sdcflows.utils.tools import deoblique_and_zooms
-
-            # Generate a sampling reference on the fieldmap's space that fully covers
-            # the target_reference's grid.
-            projected_reference = deoblique_and_zooms(
-                coeffs[-1],
-                target_reference,
+        # Evaluate each level's cubic B-Spline expansion at the target voxels
+        vox2fmap = xfm_data2fmap @ target_reference.affine
+        field = np.zeros(ijk.shape[1:], dtype='float32')
+        for level in listify(self.coeffs):
+            field += ndi.map_coordinates(
+                level.get_fdata(dtype='float32'),
+                nb.affines.apply_affine(np.linalg.inv(level.affine) @ vox2fmap, ijk.T).T,
+                order=3,
+                prefilter=False,
+                mode='grid-constant',
+                cval=0.0,
             )
-
-        # Generate tensor-product B-Spline weights
-        colmat = sparse_hstack(
-            [grid_bspline_weights(projected_reference, level) for level in coeffs]
-        ).tocsr()
-        coefficients = np.hstack(
-            [level.get_fdata(dtype='float32').reshape(-1) for level in coeffs]
-        )
-
-        # Reconstruct the fieldmap (in Hz) from coefficients
-        fmap = np.reshape(colmat @ coefficients, projected_reference.shape[:3])
 
         # Generate a NIfTI object
         hdr = target_reference.header.copy()
         hdr.set_intent('estimate', name='fieldmap Hz')
         hdr.set_data_dtype('float32')
-        hdr['cal_max'] = max((abs(fmap.min()), fmap.max()))
+        hdr['cal_max'] = max((abs(field.min()), field.max()))
         hdr['cal_min'] = -hdr['cal_max']
 
         # Cache
-        self.mapped = nb.Nifti1Image(fmap, projected_reference.affine, hdr)
-
-        if approx:
-            from nitransforms.linear import Affine
-
-            _tmp_reference = nb.Nifti1Image(
-                np.zeros(target_reference.shape[:3], dtype=target_reference.get_data_dtype()),
-                target_reference.affine,
-                target_reference.header,
-            )
-            # Interpolate fmap given on target_reference in the original target_reference
-            # voxel locations (overwrite fmap)
-            self.mapped = Affine(reference=_tmp_reference).apply(self.mapped)
-
+        self.mapped = nb.Nifti1Image(field.reshape(shape), target_reference.affine, hdr)
         return True
 
     def apply(
@@ -406,19 +357,18 @@ class B0FieldTransform:
             voxel's RAS (physical) coordinates in the image used as reference
             for realignment into the coordinates of each of the EPI series volume.
         xfm_data2fmap : :obj:`numpy.ndarray`
-            Transform that maps coordinates on the ``target_reference`` onto the
-            fieldmap reference (that is, the linear transform through which the fieldmap can
-            be resampled in register with the ``target_reference``).
+            Transform that maps coordinates on ``moving`` onto the fieldmap reference
+            (that is, the linear transform through which the fieldmap can be resampled
+            in register with ``moving``).
             In other words, ``xfm_data2fmap`` is the result of calling a registration tool
             such as ANTs configured for a linear transform with at most 12 degrees of freedom
-            and called with the image carrying ``target_affine`` as reference and the fieldmap
+            and called with the moving image as reference and the fieldmap
             reference as moving.
             The result of such a registration framework is an affine (our ``xfm_data2fmap`` here)
-            that maps coordinates in reference (target) RAS onto the fieldmap RAS.
+            that maps coordinates in moving RAS onto the fieldmap RAS.
         approx : :obj:`bool`
-            If ``True``, do not reconstruct the B-Spline field directly on the target
-            (which will likely not be aligned with the fieldmap's grid), but rather use
-            the fieldmap's grid and then use just regular interpolation.
+            Has no effect; kept for backward compatibility. The field is always
+            evaluated exactly at the target's voxels.
         order : :obj:`int`, optional
             The order of the spline interpolation, default is 3.
             The order has to be in the range 0-5.
@@ -457,9 +407,6 @@ class B0FieldTransform:
         if isinstance(moving, (str, bytes, Path)):
             moving = nb.load(moving)
 
-        # Make sure the data array has all cosines positive (i.e., no axes are flipped)
-        moving, axcodes = ensure_positive_cosines(moving)
-
         if self.mapped is not None:
             warn(
                 'The fieldmap has been already fit, the user is responsible for '
@@ -467,7 +414,7 @@ class B0FieldTransform:
                 stacklevel=2,
             )
         else:
-            # Generate warp field (before ensuring positive cosines)
+            # Fit the field on the grid of ``moving``
             self.fit(moving, xfm_data2fmap=xfm_data2fmap, approx=approx)
 
         # Squeeze non-spatial dimensions
@@ -493,10 +440,8 @@ class B0FieldTransform:
         pe_info = []
         for vol_pe_dir, vol_ro_time in zip(pe_dir, ro_time, strict=False):
             pe_axis = 'ijk'.index(vol_pe_dir[0])
-            # Displacements are reversed if either is true (after ensuring positive cosines)
-            flip = (axcodes[pe_axis] in 'LPI') ^ vol_pe_dir.endswith('-')
 
-            pe_info.append((pe_axis, -vol_ro_time if flip else vol_ro_time))
+            pe_info.append((pe_axis, -vol_ro_time if vol_pe_dir.endswith('-') else vol_ro_time))
 
         # Reference image's voxel coordinates (in voxel units)
         voxcoords = (
@@ -546,7 +491,7 @@ class B0FieldTransform:
 
         moved = moving.__class__(resampled, moving.affine, moving.header)
         moved.header.set_data_dtype(output_dtype)
-        return reorient_image(moved, axcodes)
+        return moved
 
     def to_displacements(self, ro_time, pe_dir, itk_format=True):
         """
@@ -690,9 +635,11 @@ def grid_bspline_weights(target_nii, ctrl_nii, dtype='float32'):
         \beta^3(s_1 - k_1) \cdot \beta^3(s_2 - k_2) \cdot \beta^3(s_3 - k_3),
         \label{eq:2}\tag{2}
 
-    where each :math:`\beta^3` represents the cubic B-Spline for one dimension.
-    The 1D B-Spline kernel implementation uses :obj:`numpy.piecewise`, and is based on the
-    closed-form given by Eq. (6) of [Unser1999]_.
+    where each :math:`\beta^3` represents the cubic B-Spline for one dimension, as given
+    in closed form by Eq. (6) of [Unser1999]_.
+    The 1D kernels are evaluated with :obj:`scipy.interpolate.BSpline`, exactly over the
+    whole support of every control point, including samples up to two knots beyond the
+    edges of the grid.
 
     By iterating over dimensions, the data samples that fall outside of the compact
     support of the tensor-product kernel associated to each control point can be filtered
@@ -747,17 +694,18 @@ def grid_bspline_weights(target_nii, ctrl_nii, dtype='float32'):
         # Size of locations is L
         locs = nb.affines.apply_affine(target_to_grid, coords.T)[:, axis]
 
-        # Size of knots is K + 6 so that all locations are fully covered by basis
-        knots = np.arange(-3, knots_shape[axis] + 3, dtype=dtype)
+        # Pad K knots by 5 on each side: BSpline is only exact on [t[3], t[-4]] = [-2, K + 1],
+        # which covers the support of the K basis functions centered on the grid
+        knots = np.arange(-5, knots_shape[axis] + 5, dtype=dtype)
 
         bspl = BSpline(knots, np.eye(len(knots) - 3 - 1), 3)
 
         # Construct a sparse design matrix (L, K)
-        distance = np.abs(locs[..., np.newaxis] - knots[np.newaxis, 3:-3])
+        distance = np.abs(locs[..., np.newaxis] - knots[np.newaxis, 5:-5])
         within_support = distance < 2.0
 
         colloc_ax = lil_array(distance.shape, dtype=dtype)
-        colloc_ax[within_support] = bspl(locs)[:, 1:-1][within_support]
+        colloc_ax[within_support] = bspl(locs)[:, 3:-3][within_support]
 
         # Convert to CSR for efficient multiplication
         wd.append(colloc_ax.tocsr())

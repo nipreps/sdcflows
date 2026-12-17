@@ -319,10 +319,7 @@ class _ApplyCoeffsFieldInputSpec(BaseInterfaceInputSpec):
     approx = traits.Bool(
         True,
         usedefault=True,
-        desc=(
-            'reconstruct the fieldmap on its original grid and then interpolate on the '
-            'rotated grid, rather than reconstructing directly on the rotated grid.'
-        ),
+        desc='has no effect; kept for backward compatibility',
     )
 
 
@@ -350,8 +347,8 @@ class ApplyCoeffsField(SimpleInterface):
     results in:
 
     1. The reference grid of the target dataset is projected onto the fieldmap space
-    2. The B-Spline coefficients are applied to reconstruct the field on the grid resulting
-       above.
+    2. The B-Spline coefficients are evaluated at the location of each target voxel in
+       fieldmap space, and the field is stored on the target's grid.
 
     After which, we can then call :obj:`~sdcflows.transform.B0FieldTransform.apply`.
     This second step will:
@@ -676,8 +673,7 @@ def _b0_resampler(in_file, coeffs, pe, ro, hmc_xfm=None, unwarp=None, newpath=No
     # Load distorted image
     distorted_img = nb.load(in_file)
 
-    # Reorient to RAS to ensure consistency with coefficients
-    # The b-spline weight matrix is sensitive to orientation
+    # Keep outputs in RAS orientation, as in previous releases
     ornt = nb.io_orientation(distorted_img.affine)
     distorted_ras = distorted_img.as_reoriented(ornt)
     pe_ras = reorient_pedir(pe, ornt)
