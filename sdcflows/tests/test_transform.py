@@ -345,6 +345,34 @@ def test_grid_bspline_weights():
     assert np.isclose(weights.sum(axis=0).min(), 0.0052327816)
 
 
+def _beta3(u):
+    """Closed-form cubic B-spline."""
+    u = np.abs(u)
+    return np.where(u < 1, 2 / 3 - u**2 + u**3 / 2, np.where(u < 2, (2 - u) ** 3 / 6, 0.0))
+
+
+def test_grid_bspline_weights_exact():
+    """Weights equal the closed-form cubic B-spline, also past the edges of the grid."""
+    rng = np.random.default_rng(20261217)
+    ctrl = _centered((6, 7, 5), np.eye(3) * 4)
+    coeffs = rng.standard_normal(ctrl.shape)
+
+    # 1 mm target reaching ~3 knots past each side of the grid, 0.3 mm off the knots
+    target = _centered(tuple((np.array(ctrl.shape) + 5) * 4), np.eye(3))
+    target.affine[:3, 3] += 0.3
+    lattice = _lattice_coords(target, ctrl)
+    axes = (lattice[0][:, 0, 0], lattice[1][0, :, 0], lattice[2][0, 0, :])
+    assert all(ax.min() < -2 and ax.max() > n + 1 for ax, n in zip(axes, ctrl.shape, strict=True))
+
+    weights = [
+        _beta3(ax[:, np.newaxis] - np.arange(n)) for ax, n in zip(axes, ctrl.shape, strict=True)
+    ]
+    expected = np.einsum('ai,bj,ck,ijk->abc', *weights, coeffs)
+
+    result = tf.grid_bspline_weights(target, ctrl) @ coeffs.ravel()
+    assert np.allclose(result.reshape(target.shape), expected, atol=1e-5)
+
+
 def _centered(shape, lin):
     """Zeros image whose grid is centered on the origin."""
     affine = np.eye(4)
@@ -414,18 +442,18 @@ def test_fit_exact_field(bilinear_fieldmap, target, xfm, approx):
 
 
 def test_fit_matches_tensor_weights():
-    """Aligned grids reproduce the tensor-product weights of ``grid_bspline_weights``."""
+    """Aligned grids reproduce ``grid_bspline_weights``, also past the edges of the lattice."""
     rng = np.random.default_rng(20261227)
     coeff = _centered((12, 13, 11), np.eye(3) * 10)
     coeff = nb.Nifti1Image(
         rng.standard_normal(coeff.shape).astype('float32'), coeff.affine, coeff.header
     )
 
-    # RAS 2.5 mm target spanning the whole lattice, including its outermost knot intervals
-    img = _centered(tuple((np.array(coeff.shape) - 1) * 4 + 1), np.eye(3) * 2.5)
+    # RAS 2.5 mm target reaching 3 knots past each side of the lattice
+    img = _centered(tuple((np.array(coeff.shape) + 5) * 4 + 1), np.eye(3) * 2.5)
     lattice = _lattice_coords(img, coeff).reshape(3, -1)
-    assert np.allclose(lattice.min(axis=1), 0)
-    assert np.allclose(lattice.max(axis=1), np.array(coeff.shape) - 1)
+    assert np.allclose(lattice.min(axis=1), -3)
+    assert np.allclose(lattice.max(axis=1), np.array(coeff.shape) + 2)
 
     expected = (tf.grid_bspline_weights(img, coeff) @ coeff.get_fdata().ravel()).reshape(img.shape)
 
