@@ -26,10 +26,12 @@ import logging
 import os
 from pathlib import Path
 
-import nibabel
+import nibabel as nb
 import numpy
 import pytest
 from bids.layout import BIDSLayout
+from nibabel.affines import apply_affine
+from nibabel.volumeutils import shape_zoom_affine
 
 from .fieldmaps import clear_registry
 
@@ -72,7 +74,7 @@ def doctest_fixture(doctest_namespace, request, caplog):
     if isinstance(request.node, doctest_plugin.DoctestItem):
         doctest_namespace.update(
             np=numpy,
-            nb=nibabel,
+            nb=nb,
             os=os,
             Path=Path,
             layouts=layouts,
@@ -128,3 +130,35 @@ def dsA_dir():
 @pytest.fixture
 def sloppy_mode():
     return _sloppy_mode
+
+
+def _centered_level(shape, spacing, func):
+    """Build a coefficient image on an axis-aligned lattice centered on the origin."""
+    affine = shape_zoom_affine(shape, (spacing,) * 3, x_flip=False)
+    xyz = apply_affine(affine, numpy.indices(shape).T).T
+    data = func(xyz).astype('float32')
+    return nb.Nifti1Image(data, affine)
+
+
+@pytest.fixture
+def bilinear_fieldmap():
+    """Two coefficient levels of a field that cubic B-splines reproduce exactly.
+
+    Returns ``(levels, field)``, where ``field(xyz)`` evaluates the analytic field (Hz)
+    at fieldmap-space world coordinates of shape ``(3, N)`` (mm).
+    """
+
+    def level_a(xyz):
+        return 5 + 0.3 * xyz[0] - 0.2 * xyz[1] + 0.1 * xyz[2]
+
+    def level_b(xyz):
+        return 0.004 * xyz[0] * xyz[1] - 0.002 * xyz[1] * xyz[2]
+
+    def field(xyz):
+        return level_a(xyz) + level_b(xyz)
+
+    levels = [
+        _centered_level((30, 34, 26), 6, level_a),
+        _centered_level((16, 18, 14), 12, level_b),
+    ]
+    return levels, field
