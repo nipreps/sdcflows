@@ -48,9 +48,9 @@ jobs:
           fetch-depth: 0
       - uses: hynek/build-and-inspect-python-package@2abe76da66d0a6a4a227101f9348ee855797cfa5 # v3.0.1
 
-  test:
+  get-data:
     if: "!contains(github.event.head_commit.message, '[skip ci]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != 'nipreps/sdcflows'))"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     env:
       TEST_DATA_HOME: /home/runner/sdcflows-tests
       FSLOUTPUTTYPE: NIFTI_GZ
@@ -62,77 +62,18 @@ jobs:
       AFNI_PLUGINPATH: /opt/afni/plugins
       MARKS: ${{ matrix.marks }}
       DEPENDS: ${{ matrix.dependencies }}
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.12"]
-        dependencies:  ["latest"]
-        marks: ["fast", "slow", "veryslow"]
 
     steps:
     - uses: actions/checkout@v5
-    - uses: actions/cache@v4
-      with:
-        path: /var/lib/apt
-        key: apt-cache-v3
-        restore-keys: |
-          apt-cache-v3
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends \
-                        curl bzip2 ca-certificates        \
-                        tcsh gsl-bin netpbm               \
-                        libjpeg62 xvfb xterm              \
-                        libglu1-mesa-dev libglw1-mesa     \
-                        libxm4 build-essential
-
-    - uses: actions/cache@v4
-      with:
-        path: /opt/afni
-        key: afni-v1
-        restore-keys: |
-          afni-v1
-    - name: Install AFNI
-      run: |
-        if [[ ! -d "${AFNI_HOME}" ]]; then
-          curl -O https://afni.nimh.nih.gov/pub/dist/bin/misc/@update.afni.binaries && \
-          tcsh @update.afni.binaries -package linux_ubuntu_16_64 -bindir ${AFNI_HOME}
-        fi
-        ls -l ${AFNI_HOME}
-        echo "PATH=${AFNI_HOME}:$PATH" | tee -a $GITHUB_ENV
-
     - name: Git settings (pacify DataLad)
       run: |
         git config --global user.name 'NiPreps Bot'
         git config --global user.email 'nipreps@gmail.com'
     - name: Install the latest version of uv
       uses: astral-sh/setup-uv@v6
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: conda-incubator/setup-miniconda@v3
-      with:
-        auto-update-conda: true
-        auto-activate-base: true
-        python-version: ${{ matrix.python-version }}
-        channels: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/,conda-forge,defaults
-    - uses: actions/cache@v4
-      id: conda
-      env:
-        CACHE_NUM: v5
-      with:
-        path: |
-          ~/conda_pkgs_dir
-          /home/runner/.cache/pip
-        key: python-${{ matrix.python-version }}-${{ env.CACHE_NUM }}
     - name: Install DataLad
       run: |
-        conda install git-annex=*=alldep*
-        uv tool install datalad --with=datalad-next --with=datalad-osf
-        uv tool install datalad-osf --with=datalad-next
-    - name: Install fsl and ANTs
-      run: |
-        # libitk 5.4.1+ segfaults with ants 2.5.4
-        conda install fsl-fugue fsl-topup ants 'libitk=5.4.0'
+        uv tool install datalad --with-executables-from=datalad-next,datalad-osf,git-annex
     - uses: actions/cache@v4
       with:
         path: ~/.cache/templateflow
@@ -190,6 +131,93 @@ jobs:
         datalad install -r https://github.com/nipreps-data/hcph-pilot_fieldmaps.git
         datalad update -r --merge -d hcph-pilot_fieldmaps/
         datalad get -r -J 2 -d hcph-pilot_fieldmaps/ hcph-pilot_fieldmaps/*
+
+  test:
+    if: "!contains(github.event.head_commit.message, '[skip ci]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != 'nipreps/sdcflows'))"
+    runs-on: ubuntu-latest
+    needs: [get-data]
+    env:
+      TEST_DATA_HOME: /home/runner/sdcflows-tests
+      FSLOUTPUTTYPE: NIFTI_GZ
+      FSLMULTIFILEQUIT: TRUE
+      AFNI_HOME: /opt/afni
+      AFNI_MODELPATH: /opt/afni/models
+      AFNI_IMSAVE_WARNINGS: NO
+      AFNI_TTATLAS_DATASET: /opt/afni/atlases
+      AFNI_PLUGINPATH: /opt/afni/plugins
+      MARKS: ${{ matrix.marks }}
+      DEPENDS: ${{ matrix.dependencies }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12"]
+        dependencies:  ["latest"]
+        marks: ["fast", "slow", "veryslow"]
+
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/cache@v4
+      with:
+        path: /var/lib/apt
+        key: apt-cache-v3
+        restore-keys: |
+          apt-cache-v3
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+                        curl bzip2 ca-certificates        \
+                        tcsh gsl-bin netpbm               \
+                        libjpeg62 xvfb xterm              \
+                        libglu1-mesa-dev libglw1-mesa     \
+                        libxm4 build-essential
+
+    - uses: actions/cache@v4
+      with:
+        path: /opt/afni
+        key: afni-v1
+        restore-keys: |
+          afni-v1
+    - name: Install AFNI
+      run: |
+        if [[ ! -d "${AFNI_HOME}" ]]; then
+          curl -O https://afni.nimh.nih.gov/pub/dist/bin/misc/@update.afni.binaries && \
+          tcsh @update.afni.binaries -package linux_ubuntu_16_64 -bindir ${AFNI_HOME}
+        fi
+        ls -l ${AFNI_HOME}
+        echo "PATH=${AFNI_HOME}:$PATH" | tee -a $GITHUB_ENV
+
+    - name: Install the latest version of uv
+      uses: astral-sh/setup-uv@v6
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: conda-incubator/setup-miniconda@v3
+      with:
+        auto-update-conda: true
+        auto-activate-base: true
+        python-version: ${{ matrix.python-version }}
+        channels: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/,conda-forge,defaults
+    - uses: actions/cache@v4
+      id: conda
+      env:
+        CACHE_NUM: v5
+      with:
+        path: |
+          ~/conda_pkgs_dir
+          /home/runner/.cache/pip
+        key: python-${{ matrix.python-version }}-${{ env.CACHE_NUM }}
+    - name: Install fsl and ANTs
+      run: |
+        # libitk 5.4.1+ segfaults with ants 2.5.4
+        conda install fsl-fugue fsl-topup ants 'libitk=5.4.0'
+
+    - uses: actions/cache/restore@v4
+      with:
+        path: ~/.cache/templateflow
+        key: tf-cache-v1
+    - uses: actions/cache/restore@v4
+      with:
+        path: ${{ env.TEST_DATA_HOME }}
+        key: data-cache-v2
 
     - name: Set FreeSurfer variables
       run: |
