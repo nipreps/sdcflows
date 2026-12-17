@@ -22,6 +22,8 @@ on:
 # Force pytest to use color
 env:
   FORCE_COLOR: true
+  TF_CACHE_VERSION: 1
+  DATA_CACHE_VERSION: 2
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -64,73 +66,108 @@ jobs:
       DEPENDS: ${{ matrix.dependencies }}
 
     steps:
+    - parallel:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: tf-cache
+        with:
+          path: ~/.cache/templateflow
+          key: tf-cache-v${{ env.TF_CACHE_VERSION }}
+          lookup-only: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: data-cache
+        with:
+          path: ${{ env.TEST_DATA_HOME }}
+          key: data-cache-v${{ env.DATA_CACHE_VERSION }}
+          lookup-only: true
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - name: Git settings (pacify DataLad)
-      run: |
-        git config --global user.name 'NiPreps Bot'
-        git config --global user.email 'nipreps@gmail.com'
+      if: steps.tf-cache.outputs.cache-hit != 'true'
     - name: Install the latest version of uv
+      if: steps.tf-cache.outputs.cache-hit != 'true' || steps.data-cache.outputs.cache-hit != 'true'
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-    - name: Install DataLad
-      run: |
-        uv tool install datalad --with-executables-from=datalad-next,datalad-osf,git-annex
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.cache/templateflow
-        key: tf-cache-v1
-        restore-keys: |
-          tf-cache-
-    - name: Get TemplateFlow's required objects
-      run: |
-        uv run tools/cache_templateflow.py
 
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ env.TEST_DATA_HOME }}
-        key: data-cache-v2
-        restore-keys: |
-          data-cache-
-    - name: Install test data
-      run: |
-        mkdir -p ${{ env.TEST_DATA_HOME }}
-        cd ${{ env.TEST_DATA_HOME }}
+    - parallel:
+      - name: Setup and install DataLad
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        run: |
+          git config --global user.name 'NiPreps Bot'
+          git config --global user.email 'nipreps@gmail.com'
+          uv tool install datalad --with-executables-from=datalad-next,datalad-osf,git-annex
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.TEST_DATA_HOME }}
+          key: data-cache-v${{ env.DATA_CACHE_VERSION }}
+          restore-keys: |
+            data-cache-
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.tf-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/templateflow
+          key: tf-cache-v${{ env.TF_CACHE_VERSION }}
+          restore-keys: |
+            tf-cache-
 
-        # ds001600
-        datalad install -r https://github.com/nipreps-data/ds001600.git
-        datalad update -r --merge -d ds001600/
-        datalad get -r -J 2 -d ds001600/ ds001600/sub-1/
+    - name: Ensure test data directory exists
+      if: steps.data-cache.outputs.cache-hit != 'true'
+      run: mkdir -p ${{ env.TEST_DATA_HOME }}
 
-        # HCP/sub-101006
-        datalad install -r https://github.com/nipreps-data/HCP101006.git
-        datalad update -r --merge -d HCP101006/
-        datalad get -r -J 2 -d HCP101006 HCP101006/*
-
-        # ds001771
-        datalad install -r https://github.com/nipreps-data/ds001771.git
-        datalad update -r --merge -d ds001771/
-        datalad get -r -J 2 -d ds001771/ ds001771/sub-36/*
-        datalad get -r -J 2 -d ds001771/derivatives ds001771/derivatives/openneuro/sub-36/*
-
-        # ds000054
-        datalad install -r https://github.com/nipreps-data/ds000054.git
-        datalad update --merge -d ds000054/
-        datalad get -r -d ds000054/ ds000054/sub-100185/*
-        datalad get -r -J 2 -d ds000054/ ds000054/derivatives/smriprep-0.6/sub-100185/anat/
-
-        # ds000206
-        datalad install -r https://github.com/nipreps-data/ds000206.git
-        datalad update -r --merge -d ds000206/
-        datalad get -r -J 2 -d ds000206/ ds000206/sub-05/
-
-        # Brain extraction tests
-        datalad install -r https://github.com/nipreps-data/brain-extraction-tests
-        datalad update --merge -d brain-extraction-tests/
-        datalad get -r -J 2 -d brain-extraction-tests brain-extraction-tests/*
-
-        # HCPH pilot
-        datalad install -r https://github.com/nipreps-data/hcph-pilot_fieldmaps.git
-        datalad update -r --merge -d hcph-pilot_fieldmaps/
-        datalad get -r -J 2 -d hcph-pilot_fieldmaps/ hcph-pilot_fieldmaps/*
+    - parallel:
+      - name: Get TemplateFlow's required objects
+        if: steps.tf-cache.outputs.cache-hit != 'true'
+        run: |
+          uv run tools/cache_templateflow.py
+      - name: Install ds001600
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/ds001600.git
+          datalad update -r --merge -d ds001600/
+          datalad get -r -J 2 -d ds001600/ ds001600/sub-1/
+      - name: Install HCP/sub-101006
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/HCP101006.git
+          datalad update -r --merge -d HCP101006/
+          datalad get -r -J 2 -d HCP101006 HCP101006/*
+      - name: Install ds001771
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/ds001771.git
+          datalad update -r --merge -d ds001771/
+          datalad get -r -J 2 -d ds001771/ ds001771/sub-36/*
+          datalad get -r -J 2 -d ds001771/derivatives ds001771/derivatives/openneuro/sub-36/*
+      - name: Install ds000054
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/ds000054.git
+          datalad update --merge -d ds000054/
+          datalad get -r -d ds000054/ ds000054/sub-100185/*
+          datalad get -r -J 2 -d ds000054/ ds000054/derivatives/smriprep-0.6/sub-100185/anat/
+      - name: Install ds000206
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/ds000206.git
+          datalad update -r --merge -d ds000206/
+          datalad get -r -J 2 -d ds000206/ ds000206/sub-05/
+      - name: Install brain extraction tests
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/brain-extraction-tests
+          datalad update --merge -d brain-extraction-tests/
+          datalad get -r -J 2 -d brain-extraction-tests brain-extraction-tests/*
+      - name: Install HCPH pilot
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.TEST_DATA_HOME }}
+        run: |
+          datalad install -r https://github.com/nipreps-data/hcph-pilot_fieldmaps.git
+          datalad update -r --merge -d hcph-pilot_fieldmaps/
+          datalad get -r -J 2 -d hcph-pilot_fieldmaps/ hcph-pilot_fieldmaps/*
 
   test:
     if: "!contains(github.event.head_commit.message, '[skip ci]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != 'nipreps/sdcflows'))"
@@ -213,11 +250,11 @@ jobs:
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/templateflow
-        key: tf-cache-v1
+        key: tf-cache-v${{ env.TF_CACHE_VERSION }}
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ env.TEST_DATA_HOME }}
-        key: data-cache-v2
+        key: data-cache-v${{ env.DATA_CACHE_VERSION }}
 
     - name: Set FreeSurfer variables
       run: |
