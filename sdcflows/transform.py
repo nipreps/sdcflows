@@ -210,7 +210,7 @@ async def unwarp_parallel(
 
     # Create a worker task for each chunk
     tasks = []
-    for volid, volume in enumerate(np.rollaxis(fulldataset, -1, 0)):
+    for volid, volume in enumerate(np.moveaxis(fulldataset, -1, 0)):
         xfm = None if xfms is None else xfms[volid]
 
         # IMPORTANT - the coordinates array must be copied every time anew per thread
