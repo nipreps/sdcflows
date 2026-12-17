@@ -635,9 +635,11 @@ def grid_bspline_weights(target_nii, ctrl_nii, dtype='float32'):
         \beta^3(s_1 - k_1) \cdot \beta^3(s_2 - k_2) \cdot \beta^3(s_3 - k_3),
         \label{eq:2}\tag{2}
 
-    where each :math:`\beta^3` represents the cubic B-Spline for one dimension.
-    The 1D B-Spline kernel implementation uses :obj:`numpy.piecewise`, and is based on the
-    closed-form given by Eq. (6) of [Unser1999]_.
+    where each :math:`\beta^3` represents the cubic B-Spline for one dimension, as given
+    in closed form by Eq. (6) of [Unser1999]_.
+    The 1D kernels are evaluated with :obj:`scipy.interpolate.BSpline`, exactly over the
+    whole support of every control point, including samples up to two knots beyond the
+    edges of the grid.
 
     By iterating over dimensions, the data samples that fall outside of the compact
     support of the tensor-product kernel associated to each control point can be filtered
@@ -692,17 +694,18 @@ def grid_bspline_weights(target_nii, ctrl_nii, dtype='float32'):
         # Size of locations is L
         locs = nb.affines.apply_affine(target_to_grid, coords.T)[:, axis]
 
-        # Size of knots is K + 6 so that all locations are fully covered by basis
-        knots = np.arange(-3, knots_shape[axis] + 3, dtype=dtype)
+        # Pad K knots by 5 on each side: BSpline is only exact on [t[3], t[-4]] = [-2, K + 1],
+        # which covers the support of the K basis functions centered on the grid
+        knots = np.arange(-5, knots_shape[axis] + 5, dtype=dtype)
 
         bspl = BSpline(knots, np.eye(len(knots) - 3 - 1), 3)
 
         # Construct a sparse design matrix (L, K)
-        distance = np.abs(locs[..., np.newaxis] - knots[np.newaxis, 3:-3])
+        distance = np.abs(locs[..., np.newaxis] - knots[np.newaxis, 5:-5])
         within_support = distance < 2.0
 
         colloc_ax = lil_array(distance.shape, dtype=dtype)
-        colloc_ax[within_support] = bspl(locs)[:, 1:-1][within_support]
+        colloc_ax[within_support] = bspl(locs)[:, 3:-3][within_support]
 
         # Convert to CSR for efficient multiplication
         wd.append(colloc_ax.tocsr())
