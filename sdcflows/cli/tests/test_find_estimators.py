@@ -150,3 +150,33 @@ def test_cli_finder_wrapper(tmp_path, capsys, test_id, config, estimator_id):
     out, _ = capsys.readouterr()
     assert out == output
     clear_registry()
+
+
+def test_cli_use_plugin(tmp_path):
+    """Test loading Nipype plugin settings from a YAML file via --use-plugin."""
+    import sdcflows.config as sc
+    from sdcflows.cli.parser import parse_args
+
+    reload(sc)
+    try:
+        bids_dir = (tmp_path / 'bids').absolute()
+        generate_bids_skeleton(bids_dir, intendedfor_config)
+        plugin_file = tmp_path / 'plugin.yml'
+        plugin_file.write_text('plugin: LegacyMultiProc\nplugin_args:\n  nprocs: 2\n')
+
+        argv = [
+            str(bids_dir),
+            str(tmp_path / 'out'),
+            'participant',
+            '-w',
+            str(tmp_path / 'work'),
+            '--use-plugin',
+            str(plugin_file),
+        ]
+        parse_args(argv)
+
+        assert sc.nipype.plugin == 'LegacyMultiProc'
+        assert sc.nipype.plugin_args == {'nprocs': 2}
+        assert sc.nipype.nprocs == 2
+    finally:
+        reload(sc)
