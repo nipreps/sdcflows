@@ -32,6 +32,7 @@ INPUT_FIELDS = ('metadata', 'in_data')
 _PEPOLAR_DESC = """\
 A *B<sub>0</sub>*-nonuniformity map (or *fieldmap*) was estimated based on two (or more)
 echo-planar imaging (EPI) references """
+_PEPOLAR_METHOD = 'PEB/PEPOLAR (phase-encoding based / PE-POLARity)'
 
 
 def init_topup_wf(
@@ -134,7 +135,7 @@ def init_topup_wf(
         ),
         name='outputnode',
     )
-    outputnode.inputs.method = 'PEB/PEPOLAR (phase-encoding based / PE-POLARity)'
+    outputnode.inputs.method = _PEPOLAR_METHOD
 
     # Calculate the total readout time of each run
     readout_time = pe.MapNode(
@@ -267,13 +268,31 @@ def init_topup_wf(
     return workflow
 
 
-def init_3dQwarp_wf(omp_nthreads=1, debug=False, name='pepolar_estimate_wf'):
+def init_3dQwarp_wf(
+    omp_nthreads=1,
+    debug=False,
+    name='pepolar_estimate_wf',
+    *,
+    sloppy=False,
+    use_metadata_estimates=False,
+    fallback_total_readout_time=None,
+    **kwargs,
+):
     """
     Create the PEPOLAR field estimation workflow based on AFNI's ``3dQwarp``.
 
     This workflow takes in two EPI files that MUST have opposed
     :abbr:`PE (phase-encoding)` direction.
     Therefore, EPIs with orthogonal PE directions are not supported.
+
+    ``3dQwarp`` is used to estimate a displacements field and to unwarp the
+    reference EPI.
+    The displacements field is then converted into a fieldmap (in Hz) and
+    regularized with B-Splines, so that the outputs of this workflow match
+    those of :func:`init_topup_wf`.
+    Consequently, the unwarped reference (``fmap_ref``) is in general *not*
+    what one would get by reconstructing the fieldmap from ``fmap_coeff``
+    and unwarping the reference with it.
 
     Workflow Graph
         .. workflow ::
@@ -285,37 +304,64 @@ def init_3dQwarp_wf(omp_nthreads=1, debug=False, name='pepolar_estimate_wf'):
 
     Parameters
     ----------
-    debug : :obj:`bool`
-        Whether a fast configuration of topup (less accurate) should be applied.
-    name : :obj:`str`
-        Name for this workflow
     omp_nthreads : :obj:`int`
         Parallelize internal tasks across the number of CPUs given by this option.
+    debug : :obj:`bool`
+        Run in debug mode
+    name : :obj:`str`
+        Name for this workflow
+    sloppy : :obj:`bool`
+        Whether a faster (less accurate) B-Spline regularization of the
+        fieldmap should be applied.
+    use_metadata_estimates : :obj:`bool`
+        Allow estimation of the total readout time from metadata when
+        ``TotalReadoutTime`` and ``EffectiveEchoSpacing`` are unavailable
+        (see :func:`~sdcflows.utils.epimanip.get_trt`).
+    fallback_total_readout_time : :obj:`float`
+        A fallback value for the total readout time, used when it cannot
+        be determined from metadata.
 
     Inputs
     ------
     in_data : :obj:`list` of :obj:`str`
         A list of two EPI files, the first of which will be taken as reference.
+    metadata : :obj:`list` of :obj:`dict`
+        A list of dictionaries containing the metadata corresponding to each file
+        in ``in_data``.
+        Each must include a valid ``PhaseEncodingDirection``.
 
     Outputs
     -------
     fmap : :obj:`str`
-        The path of the estimated fieldmap.
+        The path of the estimated fieldmap (in Hz).
     fmap_ref : :obj:`str`
-        The path of an unwarped conversion of the first element of ``in_data``.
+        The path of the reference EPI, unwarped by ``3dQwarp``.
+    fmap_mask : :obj:`str`
+        The path of the brain mask of the reference EPI.
+    fmap_coeff : :obj:`str` or :obj:`list` of :obj:`str`
+        The path(s) of the B-Spline coefficients supporting the fieldmap.
+    out_warps : :obj:`str`
+        The path of the displacements field estimated by ``3dQwarp``, in ANTs format.
+    method: :obj:`str`
+        Short description of the estimation method that was run.
 
     """
     from nipype.interfaces import afni
     from niworkflows.func.util import init_enhance_and_skullstrip_bold_wf
-    from niworkflows.interfaces.fixes import (
-        FixHeaderApplyTransforms as ApplyTransforms,
-    )
     from niworkflows.interfaces.fixes import (
         FixHeaderRegistration as Registration,
     )
     from niworkflows.interfaces.freesurfer import StructuralReference
     from niworkflows.interfaces.header import CopyHeader
 
+    from ...interfaces.bspline import (
+        DEFAULT_HF_ZOOMS_MM,
+        DEFAULT_ZOOMS_MM,
+        ApplyCoeffsField,
+        BSplineApprox,
+    )
+    from ...interfaces.epi import GetReadoutTime
+    from ...interfaces.fmap import DisplacementsField2Fieldmap
     from ...interfaces.utils import ConvertWarp, Flatten
     from ...utils.misc import front as _front
     from ...utils.misc import last as _last
@@ -326,7 +372,28 @@ def init_3dQwarp_wf(omp_nthreads=1, debug=False, name='pepolar_estimate_wf'):
 
     inputnode = pe.Node(niu.IdentityInterface(fields=['in_data', 'metadata']), name='inputnode')
 
-    outputnode = pe.Node(niu.IdentityInterface(fields=['fmap', 'fmap_ref']), name='outputnode')
+    outputnode = pe.Node(
+        niu.IdentityInterface(
+            fields=[
+                'fmap',
+                'fmap_ref',
+                'fmap_coeff',
+                'fmap_mask',
+                'out_warps',
+                'method',
+            ]
+        ),
+        name='outputnode',
+    )
+    outputnode.inputs.method = _PEPOLAR_METHOD
+
+    readout_time = pe.Node(
+        GetReadoutTime(use_estimate=use_metadata_estimates),
+        name='readout_time',
+        run_without_submitting=True,
+    )
+    if fallback_total_readout_time is not None:
+        readout_time.inputs.fallback = fallback_total_readout_time
 
     flatten = pe.Node(Flatten(), name='flatten')
     sort_pe = pe.Node(
@@ -379,14 +446,18 @@ def init_3dQwarp_wf(omp_nthreads=1, debug=False, name='pepolar_estimate_wf'):
 
     cphdr_warp = pe.Node(CopyHeader(), name='cphdr_warp', mem_gb=0.01)
 
-    unwarp_reference = pe.Node(
-        ApplyTransforms(
-            dimension=3,
-            float=True,
-            interpolation='LanczosWindowedSinc',
-        ),
-        name='unwarp_reference',
-    )
+    # Extract the corresponding fieldmap in Hz
+    extract_field = pe.Node(DisplacementsField2Fieldmap(), name='extract_field')
+
+    # Regularize with B-Splines
+    bs_filter = pe.Node(BSplineApprox(debug=debug, extrapolate=not debug), name='bs_filter')
+    bs_filter.interface._always_run = debug
+    bs_filter.inputs.bs_spacing = [DEFAULT_ZOOMS_MM if sloppy else DEFAULT_HF_ZOOMS_MM]
+    if sloppy:
+        bs_filter.inputs.zooms_min = 4.0
+
+    # Reconstruct the regularized fieldmap on the reference grid
+    unwarp = pe.Node(ApplyCoeffsField(), name='unwarp')
 
     # fmt: off
     workflow.connect([
@@ -404,11 +475,23 @@ def init_3dQwarp_wf(omp_nthreads=1, debug=False, name='pepolar_estimate_wf'):
         (inputnode, cphdr_warp, [(("in_data", _front), "hdr_file")]),
         (qwarp, cphdr_warp, [("source_warp", "in_file")]),
         (cphdr_warp, to_ants, [("out_file", "in_file")]),
-        (to_ants, unwarp_reference, [("out_file", "transforms")]),
-        (inputnode, unwarp_reference, [("in_reference", "reference_image"),
-                                       ("in_reference", "input_image")]),
-        (unwarp_reference, outputnode, [("output_image", "fmap_ref")]),
-        (to_ants, outputnode, [("out_file", "fmap")]),
+        (inputnode, readout_time, [(("metadata", _front), "metadata")]),
+        (pe0_wf, readout_time, [("outputnode.skull_stripped_file", "in_file")]),
+        (pe0_wf, extract_field, [("outputnode.skull_stripped_file", "epi")]),
+        (to_ants, extract_field, [("out_file", "transform")]),
+        (readout_time, extract_field, [("readout_time", "ro_time"),
+                                       ("pe_direction", "pe_dir")]),
+        (pe0_wf, bs_filter, [("outputnode.mask_file", "in_mask")]),
+        (extract_field, bs_filter, [("out_file", "in_data")]),
+        (pe0_wf, unwarp, [("outputnode.skull_stripped_file", "in_data")]),
+        (bs_filter, unwarp, [("out_coeff", "in_coeff")]),
+        (readout_time, unwarp, [("readout_time", "ro_time"),
+                                ("pe_direction", "pe_dir")]),
+        (qwarp, outputnode, [("warped_source", "fmap_ref")]),
+        (pe0_wf, outputnode, [("outputnode.mask_file", "fmap_mask")]),
+        (bs_filter, outputnode, [("out_coeff", "fmap_coeff")]),
+        (unwarp, outputnode, [("out_field", "fmap")]),
+        (to_ants, outputnode, [("out_file", "out_warps")]),
     ])
     # fmt: on
     return workflow

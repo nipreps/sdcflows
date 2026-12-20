@@ -251,6 +251,10 @@ def get_trt(
         'EchoSpacing',
         'WaterFatShift',
     } > {'PhaseEncodingDirection'}:
+        if in_file is None:
+            msg = '`in_file` must be defined if TotalReadoutTime does not appear in `in_meta`.'
+            raise ValueError(msg)
+
         # npe = N voxels PE direction
         pe_index = 'ijk'.index(in_meta['PhaseEncodingDirection'][0])
         npe = nb.load(in_file).shape[pe_index]

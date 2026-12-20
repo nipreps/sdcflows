@@ -222,6 +222,7 @@ environments:
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-armawrap-0.7.0-h2bc3f7f_3.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-avwutils-2209.4-h3f28083_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-basisfield-2203.4-h982b8fd_0.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.9-h3f28083_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-cprob-2111.0-h9f0ab69_8.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fnirt-2203.2-h982b8fd_2.tar.bz2
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2201.5-h982b8fd_4.tar.bz2
@@ -507,6 +508,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-basisfield-2203.4-h465c9ab_3.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.10-ha21c755_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-cprob-2111.0-h9f0ab69_8.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2603.0-he1a3b45_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-meshclass-2111.0-h8c873e0_12.conda
@@ -1041,18 +1043,22 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-basisfield-2203.4-h465c9ab_3.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-armawrap-0.7.0-h2bc3f7f_3.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-avwutils-2209.4-h3f28083_0.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-basisfield-2203.4-h982b8fd_0.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.8-h982b8fd_3.tar.bz2
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-cprob-2111.0-h9f0ab69_8.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2201.5-h72ab792_7.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-meshclass-2111.0-h8c873e0_12.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fnirt-2203.2-h982b8fd_2.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2201.5-h982b8fd_4.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-meshclass-2111.0-h982b8fd_10.tar.bz2
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-misc_c-2111.1-h3986bbc_1.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-miscmaths-2412.7-hb1b1de1_0.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-newimage-2601.0-h541c7df_0.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-newnifti-5.0.0-h56e42e0_0.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-topup-2203.5-ha905fa9_6.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-miscmaths-2412.6-hcf60d01_1.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-newimage-2501.4-hb0b1025_1.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-newnifti-4.1.0-hc1c3352_6.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-topup-2203.5-h982b8fd_4.tar.bz2
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-utils-2412.6-hdf63e7b_1.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-warpfns-2501.1-h49c61e4_0.conda
-      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-znzlib-2511.3-hcc786c9_101_zlib.conda
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-warpfns-2501.0-h982b8fd_0.tar.bz2
+      - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-znzlib-2111.0-hc1c3352_9.tar.bz2
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-base-2610.0-pyh4616a5c_1.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-installer-3.21.0-py_0.conda
       - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/noarch/fsl-misc_tcl-2607.0-0.conda
@@ -5562,7 +5568,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/nibabel?source=hash-mapping
+  - pkg:pypi/nibabel?source=compressed-mapping
   run_exports: {}
   size: 2775394
   timestamp: 1794273697608
@@ -5652,7 +5658,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/pytz?source=hash-mapping
+  - pkg:pypi/pytz?source=compressed-mapping
   run_exports: {}
   size: 201878
   timestamp: 1793296577148
@@ -5791,6 +5797,64 @@ packages:
   - libzlib >=1.3.1,<2.0a0
   size: 331186
   timestamp: 1738677924637
+- conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.10-ha21c755_0.conda
+  sha256: 4fd2bdfced7c5dc2ddf571c5b460b5f10497e8e51d1c32cc0cbf23daa8f6d69f
+  md5: 61e5d770b7f8d042732717c33da06b04
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - fsl-base
+  - fsl-meshclass >=2111.0,<2112.0a0
+  - fsl-misc_tcl
+  - fsl-miscmaths >=2412.7,<2413.0a0
+  - fsl-newimage >=2601.0,<2602.0a0
+  - fsl-utils >=2412.6,<2413.0a0
+  - libblas >=3.11.0,<4.0a0
+  - libgcc >=16
+  - liblapack >=3.11.0,<4.0a0
+  - libstdcxx >=16
+  size: 184365
+  timestamp: 1793294011084
+- conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.8-h982b8fd_3.tar.bz2
+  sha256: 697992b3cf01c8653641469fe61fe60a31196f7acbbf00b339e4af0ad3c8591b
+  md5: 319fe51e9d37b3d01421c05640c6cb2a
+  depends:
+  - fsl-armawrap >=0.7.0,<0.8.0a0
+  - fsl-base
+  - fsl-meshclass >=2111.0,<2112.0a0
+  - fsl-misc_tcl
+  - fsl-miscmaths >=2412.4,<2413.0a0
+  - fsl-newimage >=2501.1,<2502.0a0
+  - fsl-newnifti >=4.1.0,<4.2.0a0
+  - fsl-utils >=2412.0,<2413.0a0
+  - fsl-znzlib >=2111.0,<2112.0a0
+  - libblas >=3.9.0,<4.0a0
+  - libgcc >=14
+  - liblapack >=3.9.0,<4.0a0
+  - libstdcxx >=14
+  - libzlib >=1.3.1,<2.0a0
+  size: 199688
+  timestamp: 1738787735959
+- conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-bet2-2111.9-h3f28083_0.conda
+  sha256: f982896275f0a78f87099d4581f4054a06a8d8c01957ef3e56619dbeee0cadf8
+  md5: 1d05f5197f9263dacb910760c09a38c9
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - fsl-armawrap >=0.7.0,<0.8.0a0
+  - fsl-base
+  - fsl-meshclass >=2111.0,<2112.0a0
+  - fsl-misc_tcl
+  - fsl-miscmaths >=2412.6,<2413.0a0
+  - fsl-newimage >=2501.4,<2502.0a0
+  - fsl-newnifti >=4.1.0,<4.2.0a0
+  - fsl-utils >=2412.5,<2413.0a0
+  - fsl-znzlib >=2111.0,<2112.0a0
+  - libblas >=3.9.0,<4.0a0
+  - libgcc >=15
+  - liblapack >=3.9.0,<4.0a0
+  - libstdcxx >=15
+  - libzlib >=1.3.1,<2.0a0
+  size: 178628
+  timestamp: 1755523386103
 - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-cprob-2111.0-h9f0ab69_8.conda
   sha256: 94c80b8f0ee9c229e780e301bda2f8ada088b4dde254f838be05f8c5631d9f7c
   md5: d12efbd2564becad54a5c82c74cd79ab
@@ -5821,25 +5885,6 @@ packages:
   - libzlib >=1.3.1,<2.0a0
   size: 485881
   timestamp: 1738836709088
-- conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2201.5-h72ab792_7.conda
-  sha256: 30cc7ce6743a5004626890f1c8bb2d7eb8407806a9edb442f0a904f3cd8aee75
-  md5: e46326d831ec5a34da8be31ee0184c3b
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - fsl-base
-  - fsl-basisfield >=2203.4,<2204.0a0
-  - fsl-misc_c >=2111.0,<2112.0a0
-  - fsl-misc_tcl
-  - fsl-miscmaths >=2412.6,<2413.0a0
-  - fsl-newimage >=2601.0,<2602.0a0
-  - fsl-utils >=2412.6,<2413.0a0
-  - fsl-warpfns >=2501.0,<2502.0a0
-  - libblas >=3.9.0,<4.0a0
-  - libgcc >=15
-  - liblapack >=3.9.0,<4.0a0
-  - libstdcxx >=15
-  size: 348951
-  timestamp: 1768371868169
 - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-fugue-2201.5-h982b8fd_4.tar.bz2
   sha256: f81743a23f0ca4edf7e0c9db1da4149812d56ac8d3a71b4c3e0be916c4172314
   md5: fc80820515c3ff56360c27cd7f841568
@@ -6036,24 +6081,6 @@ packages:
   - libzlib >=1.3.1,<2.0a0
   size: 536330
   timestamp: 1738837179458
-- conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-topup-2203.5-ha905fa9_6.conda
-  sha256: 24381a8ab0d7410bc86c440a57666a9c166aef3a48fcf0fb1080a81a60d8909f
-  md5: 79cb83d37a40b768d248c9b19020c196
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - fsl-base
-  - fsl-basisfield >=2203.4,<2204.0a0
-  - fsl-miscmaths >=2412.6,<2413.0a0
-  - fsl-newimage >=2601.0,<2602.0a0
-  - fsl-newnifti >=5.0.0,<5.1.0a0
-  - fsl-utils >=2412.6,<2413.0a0
-  - fsl-warpfns >=2501.0,<2502.0a0
-  - libblas >=3.9.0,<4.0a0
-  - libgcc >=15
-  - liblapack >=3.9.0,<4.0a0
-  - libstdcxx >=15
-  size: 436228
-  timestamp: 1768371036888
 - conda: https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/linux-64/fsl-topup-2203.6-hb402069_0.conda
   sha256: 63198693a99799a94d8bbc9bcb5f3669fdf770cf1f4df79caefffe108650b55d
   md5: c478fd60449d432dab6a5425f7d2fa9a

@@ -148,6 +148,7 @@ docs = { cmd = "make -C docs html", depends-on = ["fetch-templates"] }
 # ANTs < 2.6 segfaults with libitk 5.4.1/5.4.2:
 # https://github.com/conda-forge/ants-feedstock/issues/19
 ants = ">=2.6"
+fsl-bet2 = ">=2111.8"
 fsl-fugue = ">=2201.5"
 fsl-topup = ">=2203.5"
 graphviz = ">=11.0"

@@ -234,7 +234,7 @@ jobs:
       env:
         ENVIRONMENT: ${{ matrix.environment }}
       run: |
-        pixi run -e "${ENVIRONMENT}" bash -c 'for t in 3dvolreg N4BiasFieldCorrection antsApplyTransforms antsRegistration prelude topup; do command -v "$t" >/dev/null || { echo "::error::missing $t"; exit 1; }; done'
+        pixi run -e "${ENVIRONMENT}" bash -c 'for t in 3dQwarp 3dvolreg N4BiasFieldCorrection antsApplyTransforms antsRegistration bet mri_robust_template prelude topup; do command -v "$t" >/dev/null || { echo "::error::missing $t"; exit 1; }; done'
 
     - name: Run tests
       env:

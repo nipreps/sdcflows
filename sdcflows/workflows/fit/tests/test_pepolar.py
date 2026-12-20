@@ -31,7 +31,7 @@ from nipype.pipeline import engine as pe
 
 from sdcflows.tests import requires_tools
 
-from ..pepolar import _select_topup_config, init_topup_wf
+from ..pepolar import _select_topup_config, init_3dQwarp_wf, init_topup_wf
 
 
 @pytest.mark.parametrize(
@@ -71,8 +71,29 @@ def test_select_topup_config(tmp_path, shape, sloppy, expected):
 
 @pytest.mark.slow
 @pytest.mark.parametrize('ds', ('ds001771', 'HCP101006'))
-@requires_tools('3dvolreg', 'N4BiasFieldCorrection', 'topup')
-def test_topup_wf(tmpdir, bids_layouts, workdir, outdir, ds):
+@pytest.mark.parametrize(
+    'workflow',
+    [
+        pytest.param(
+            'topup',
+            marks=requires_tools('3dvolreg', 'N4BiasFieldCorrection', 'topup'),
+        ),
+        pytest.param(
+            '3dQwarp',
+            marks=requires_tools(
+                '3dQwarp',
+                '3dUnifize',
+                '3dAutomask',
+                'antsRegistration',
+                'N4BiasFieldCorrection',
+                'bet',
+                'fslmaths',
+                'mri_robust_template',
+            ),
+        ),
+    ],
+)
+def test_pepolar_wf(tmpdir, bids_layouts, workdir, outdir, ds, workflow):
     """Test preparation workflow."""
     layout = bids_layouts[ds]
     epi_path = sorted(
@@ -81,17 +102,18 @@ def test_topup_wf(tmpdir, bids_layouts, workdir, outdir, ds):
     )
     in_data = [f.path for f in epi_path]
 
-    wf = pe.Workflow(name=f'topup_{ds}')
-    topup_wf = init_topup_wf(omp_nthreads=2, debug=True, sloppy=True)
+    wf = pe.Workflow(name=f'{workflow}_{ds}')
+    init_pepolar_wf = {'topup': init_topup_wf, '3dQwarp': init_3dQwarp_wf}[workflow]
+    pepolar_wf = init_pepolar_wf(omp_nthreads=2, debug=True, sloppy=True)
     metadata = [layout.get_metadata(f.path) for f in epi_path]
 
-    topup_wf.inputs.inputnode.in_data = in_data
-    topup_wf.inputs.inputnode.metadata = metadata
+    pepolar_wf.inputs.inputnode.in_data = in_data
+    pepolar_wf.inputs.inputnode.metadata = metadata
 
     if outdir:
         from ...outputs import init_fmap_derivatives_wf, init_fmap_reports_wf
 
-        outdir = outdir / 'unittests' / f'topup_{ds}'
+        outdir = outdir / 'unittests' / f'{workflow}_{ds}'
         fmap_derivatives_wf = init_fmap_derivatives_wf(
             output_dir=str(outdir),
             write_coeff=True,
@@ -108,10 +130,10 @@ def test_topup_wf(tmpdir, bids_layouts, workdir, outdir, ds):
 
         # fmt: off
         wf.connect([
-            (topup_wf, fmap_reports_wf, [("outputnode.fmap", "inputnode.fieldmap"),
-                                         ("outputnode.fmap_ref", "inputnode.fmap_ref"),
-                                         ("outputnode.fmap_mask", "inputnode.fmap_mask")]),
-            (topup_wf, fmap_derivatives_wf, [
+            (pepolar_wf, fmap_reports_wf, [("outputnode.fmap", "inputnode.fieldmap"),
+                                           ("outputnode.fmap_ref", "inputnode.fmap_ref"),
+                                           ("outputnode.fmap_mask", "inputnode.fmap_mask")]),
+            (pepolar_wf, fmap_derivatives_wf, [
                 ("outputnode.fmap", "inputnode.fieldmap"),
                 ("outputnode.fmap_ref", "inputnode.fmap_ref"),
                 ("outputnode.fmap_coeff", "inputnode.fmap_coeff"),
@@ -119,7 +141,7 @@ def test_topup_wf(tmpdir, bids_layouts, workdir, outdir, ds):
         ])
         # fmt: on
     else:
-        wf.add_nodes([topup_wf])
+        wf.add_nodes([pepolar_wf])
 
     if workdir:
         wf.base_dir = str(workdir)
