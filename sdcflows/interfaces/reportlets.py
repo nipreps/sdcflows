@@ -70,11 +70,29 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
         """Generate a reportlet."""
         NIWORKFLOWS_LOG.info('Generating visual report')
 
-        movnii = load_img(self.inputs.reference)
-        canonical_r = rotation2canonical(movnii)
-        movnii = refnii = rotate_affine(movnii, rot=canonical_r)
+        refnii = nb.squeeze_image(load_img(self.inputs.reference))
+        if refnii.ndim not in (3, 4):
+            raise ValueError(
+                f"Input 'reference' must be 3D or 4D, got {refnii.ndim}D image "
+                f'with shape {refnii.shape}.'
+            )
 
-        fmapnii = nb.squeeze_image(rotate_affine(load_img(self.inputs.fieldmap), rot=canonical_r))
+        fmapnii = nb.squeeze_image(load_img(self.inputs.fieldmap))
+        _validate_geometry(fmapnii, refnii, 'fieldmap')
+
+        movnii = None
+        if isdefined(self.inputs.moving):
+            movnii = nb.squeeze_image(load_img(self.inputs.moving))
+            _validate_geometry(movnii, refnii, 'moving')
+
+        contour_nii = mask_nii = None
+        if isdefined(self.inputs.mask):
+            contour_nii = nb.squeeze_image(load_img(self.inputs.mask))
+            _validate_geometry(contour_nii, refnii, 'mask')
+
+        canonical_r = rotation2canonical(refnii)
+        refnii = rotate_affine(refnii, rot=canonical_r)
+        fmapnii = rotate_affine(fmapnii, rot=canonical_r)
 
         frame = 0
         if fmapnii.dataobj.ndim == 4:
@@ -82,20 +100,20 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
                 if np.any(np.asanyarray(tstep.dataobj) != 0):
                     fmapnii, frame = tstep, idx
                     break
+            else:
+                fmapnii = _pick_frame(fmapnii, frame)
 
         # Dynamic estimators (e.g., MEDIC) pair a 4D fieldmap with a per-frame
         # reference and mask; show the frame that matches the fieldmap snapshot.
-        movnii = refnii = _pick_frame(movnii, frame)
+        refnii = _pick_frame(refnii, frame)
+        movnii = (
+            _pick_frame(rotate_affine(movnii, rot=canonical_r), frame)
+            if movnii is not None
+            else refnii
+        )
 
-        if isdefined(self.inputs.moving):
-            movnii = rotate_affine(load_img(self.inputs.moving), rot=canonical_r)
-            movnii = _pick_frame(movnii, frame)
-
-        contour_nii = mask_nii = None
-        if isdefined(self.inputs.mask):
-            contour_nii = _pick_frame(
-                rotate_affine(load_img(self.inputs.mask), rot=canonical_r), frame
-            )
+        if contour_nii is not None:
+            contour_nii = _pick_frame(rotate_affine(contour_nii, rot=canonical_r), frame)
             maskdata = contour_nii.get_fdata() > 0
         else:
             mask_nii = threshold_img(refnii, 1e-3)
@@ -147,6 +165,36 @@ class FieldmapReportlet(reporting.ReportCapableInterface):
                 **fmap_overlay[0],
             ),
             out_file=self._out_report,
+        )
+
+
+def _format_axcodes(affine):
+    """Return a human-readable orientation code string for ``affine``."""
+    if not np.all(np.isfinite(affine)):
+        return 'invalid'
+    try:
+        return ''.join(ax or '?' for ax in nb.aff2axcodes(affine))
+    except (np.linalg.LinAlgError, ValueError):
+        return 'invalid'
+
+
+def _validate_geometry(img, ref, name, *, atol=1e-4):
+    """Verify that ``img`` matches ``ref`` in spatial shape and affine."""
+    if img.ndim not in (3, 4):
+        raise ValueError(
+            f"Input '{name}' must be 3D or 4D, got {img.ndim}D image with shape {img.shape}."
+        )
+    if img.shape[:3] != ref.shape[:3]:
+        raise ValueError(
+            f"Input '{name}' spatial shape {img.shape[:3]} does not match "
+            f'reference shape {ref.shape[:3]}.'
+        )
+    if not np.allclose(img.affine, ref.affine, atol=atol):
+        img_ornt = _format_axcodes(img.affine)
+        ref_ornt = _format_axcodes(ref.affine)
+        raise ValueError(
+            f"Input '{name}' affine ({img_ornt}) does not match "
+            f'reference affine ({ref_ornt}):\n{img.affine}\nvs.\n{ref.affine}'
         )
 
 

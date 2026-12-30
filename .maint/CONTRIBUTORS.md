@@ -12,6 +12,7 @@ Before every release, unlisted contributors will be invited again to add their n
 | Aleman | Yasser | @yasseraleman |  |  |
 | Blair | Ross W. | @rwblair | 0000-0003-3007-1056 | Department of Psychology, Stanford University, CA, USA |
 | Camacho | Milton | @miltoncamacho |  |  |
+| Chen | Junhao | @yisuanwang |  | SIGS, Tsinghua University |
 | Cieslak | Matthew | @mattcieslak | 0000-0002-1931-4734 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
 | Dugré | Mathieu | @mathdugre | 0000-0003-2828-6031 | Concordia University |
 | Legarreta Gorroño | Jon Haitz | @jhlegarreta | 0000-0002-9661-1396 | Brigham and Women's Hospital, Mass General Brigham, Harvard Medical School, MA, USA |
