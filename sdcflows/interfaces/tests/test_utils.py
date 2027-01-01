@@ -22,11 +22,13 @@
 #
 """Test utilities."""
 
+from itertools import permutations, product
+
 import nibabel as nb
 import numpy as np
 import pytest
 
-from ..utils import ConvertWarp, Deoblique, Flatten, PadSlices, Reoblique
+from ..utils import ConvertWarp, Deoblique, Flatten, PadSlices, Reoblique, _deoblique, _reoblique
 
 
 def test_Flatten(tmpdir):
@@ -103,6 +105,103 @@ def test_Xeoblique(tmpdir, angles, oblique):
     )
 
     assert np.allclose(nb.load(reoblique.out_epi).affine, affine)
+
+
+@pytest.mark.parametrize(
+    ('deg', 'oblique'),
+    [
+        (0.4, False),
+        (0.6, True),
+        (10.0, True),
+    ],
+)
+def test_deoblique_threshold_degrees(tmp_path, deg, oblique):
+    """Deoblique and Reoblique compare obliquity in degrees against OBLIQUE_THRESHOLD_DEG."""
+    affine = nb.affines.from_matvec(
+        nb.eulerangles.euler2mat(0.0, 0.0, np.deg2rad(deg)) @ np.diag((2.0, 2.0, 2.5)),
+        (-10.0, 15.0, -5.0),
+    )
+    in_file = tmp_path / 'epi.nii.gz'
+    nb.Nifti1Image(np.zeros((8, 10, 6), dtype='float32'), affine).to_filename(in_file)
+
+    out_file = _deoblique(str(in_file), newpath=str(tmp_path))
+    if not oblique:
+        assert out_file == str(in_file)
+    else:
+        assert out_file != str(in_file)
+        plumb = nb.load(out_file)
+        assert np.allclose(nb.affines.obliquity(plumb.affine), 0.0, atol=1e-6)
+
+        reob_epi, reob_field, _ = _reoblique(
+            str(in_file), out_file, out_file, newpath=str(tmp_path)
+        )
+        assert reob_epi != out_file
+        assert np.allclose(nb.load(reob_epi).affine, affine, atol=1e-5)
+        assert np.allclose(nb.load(reob_field).affine, affine, atol=1e-5)
+
+
+def test_deoblique_real_epi(tmp_path, testdata_dir):
+    """Shipped test EPI (~6.65 deg oblique) is deobliqued while preserving geometry."""
+    in_file = testdata_dir / 'epi.nii.gz'
+    orig = nb.load(in_file)
+    center_ijk = 0.5 * (np.array(orig.shape[:3]) - 1)
+
+    result = Deoblique(in_file=str(in_file), in_mask=str(in_file)).run(cwd=tmp_path).outputs
+    plumb = nb.load(result.out_file)
+    plumb_mask = nb.load(result.out_mask)
+
+    assert result.out_file != str(in_file)
+    assert np.allclose(nb.affines.obliquity(plumb.affine), 0.0, atol=1e-6)
+    assert nb.aff2axcodes(plumb.affine) == nb.aff2axcodes(orig.affine)
+    assert np.allclose(nb.affines.voxel_sizes(plumb.affine), nb.affines.voxel_sizes(orig.affine))
+    assert np.allclose(
+        nb.affines.apply_affine(plumb.affine, center_ijk),
+        nb.affines.apply_affine(orig.affine, center_ijk),
+        atol=1e-4,
+    )
+    assert np.allclose(plumb_mask.affine, plumb.affine)
+
+
+@pytest.mark.parametrize('perm', list(permutations(range(3))))
+@pytest.mark.parametrize('signs', list(product((-1, 1), repeat=3)))
+def test_deoblique_all_orientations(tmp_path, perm, signs):
+    """Deoblique preserves axis codes, zooms, handedness, and physical center for all 48 frames."""
+    zooms = np.array([1.5, 2.0, 3.0])
+    shape = (8, 10, 6)
+    center_ijk = 0.5 * (np.array(shape) - 1)
+
+    rot0 = np.zeros((3, 3))
+    for col, (row, sign) in enumerate(zip(perm, signs, strict=True)):
+        rot0[row, col] = sign
+
+    # 30 deg exceeds both 0.5 deg and the legacy 0.5 rad bug, isolating orientation and origin bugs
+    tilt = nb.eulerangles.euler2mat(np.deg2rad(10.0), np.deg2rad(-12.0), np.deg2rad(30.0))
+    affine = np.eye(4)
+    affine[:3, :3] = tilt @ (rot0 * zooms)
+    affine[:3, 3] = [10.0, -20.0, 30.0]
+
+    in_file = tmp_path / 'img.nii.gz'
+    nb.Nifti1Image(np.zeros(shape, dtype='float32'), affine).to_filename(in_file)
+
+    out_file = _deoblique(str(in_file), newpath=str(tmp_path))
+    plumb = nb.load(out_file)
+
+    assert np.allclose(nb.affines.obliquity(plumb.affine), 0.0, atol=1e-6)
+    assert nb.aff2axcodes(plumb.affine) == nb.aff2axcodes(affine)
+    assert np.allclose(nb.affines.voxel_sizes(plumb.affine), zooms, atol=1e-5)
+    assert np.isclose(
+        np.linalg.det(plumb.affine[:3, :3]), np.linalg.det(affine[:3, :3]), atol=1e-4
+    )
+    assert np.allclose(
+        nb.affines.apply_affine(plumb.affine, center_ijk),
+        nb.affines.apply_affine(affine, center_ijk),
+        atol=1e-4,
+    )
+
+    # Frame change between original and plumb direction cosines must be a proper rotation in SO(3)
+    frame_change = (plumb.affine[:3, :3] / zooms) @ (affine[:3, :3] / zooms).T
+    assert np.allclose(frame_change @ frame_change.T, np.eye(3), atol=1e-5)
+    assert np.isclose(np.linalg.det(frame_change), 1.0, atol=1e-5)
 
 
 @pytest.mark.parametrize(
