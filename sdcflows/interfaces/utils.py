@@ -462,22 +462,19 @@ def _deoblique(in_file, in_affine=None, newpath=None):
     from nipype.utils.filemanip import fname_presuffix
 
     nii = nb.load(in_file)
-    if np.all(nb.affines.obliquity(nii.affine) < OBLIQUE_THRESHOLD_DEG):
+    if np.all(np.rad2deg(nb.affines.obliquity(nii.affine)) < OBLIQUE_THRESHOLD_DEG):
         return in_file
 
     if in_affine is None:
-        orientation = nb.aff2axcodes(nii.affine)
-        directions = (
-            np.array(
-                [int(l1 == l2) for l1, l2 in zip(orientation, 'RAS', strict=False)],
-                dtype='float32',
-            )
-            * 2
-            - 1
+        ornt = nb.io_orientation(nii.affine)
+        zooms = nb.affines.voxel_sizes(nii.affine)
+        newaff = np.zeros((4, 4))
+        newaff[ornt[:, 0].astype(int), np.arange(3)] = ornt[:, 1] * zooms
+        newaff[3, 3] = 1.0
+        center_ijk = 0.5 * (np.array(nii.shape[:3]) - 1)
+        newaff[:3, 3] = (
+            nb.affines.apply_affine(nii.affine, center_ijk) - newaff[:3, :3] @ center_ijk
         )
-        newaff = np.eye(4)
-        newaff[:3, :3] = np.diag(directions * np.array(nii.header.get_zooms()[:3]))
-        newaff[:3, 3] -= (np.array(nii.shape[:3]) - 1) * 0.5
     else:
         newaff = nb.load(in_affine).affine.copy()
 
@@ -496,7 +493,7 @@ def _reoblique(in_epi, in_plumb, in_field, in_mask=None, newpath=None):
     from nipype.utils.filemanip import fname_presuffix
 
     epinii = nb.load(in_epi)
-    if np.all(nb.affines.obliquity(epinii.affine) < OBLIQUE_THRESHOLD_DEG):
+    if np.all(np.rad2deg(nb.affines.obliquity(epinii.affine)) < OBLIQUE_THRESHOLD_DEG):
         return in_plumb, in_field, in_mask
 
     out_files = [

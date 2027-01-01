@@ -24,6 +24,7 @@ Before every release, unlisted contributors will be invited again to add their n
 | Salo | Taylor | @tsalo | 0000-0001-9813-3167 | Perelman School of Medicine, University of Pennsylvania, PA, USA |
 | Sitek | Kevin R. | @sitek | 0000-0002-2172-5786 | Speech & Hearing Bioscience & Technology Program, Harvard University |
 | Sneve | Markus H. | @markushs | 0000-0001-7644-7915 | Center for Lifespan Changes in Brain and Cognition, University of Oslo |
+| Su | Chen-Yang | @chenyangsu | 0000-0001-6071-4660 | Stanford University |
 | Van | Andrew | @vanandrew | 0000-0002-8787-0943 | Department of Biomedical Engineering, Washington University in St. Louis, MO, USA |
 | Waller | Lea | @hippocampusgirl | 0000-0002-3239-6957 | Charite Universitatsmedizin Berlin, Germany |
 | Zwiers | Marcel | @marcelzwiers |  |  |
